@@ -1,6 +1,7 @@
 import HoldingsList from '@/src/components/portfolio/HoldingsList';
 import StockCards from '@/src/components/portfolio/StockCards';
 import { HoldingsDataItem, HoldingsPricesData } from '@/src/types/holding';
+import StockPieChart from '@/src/components/portfolio/StockTreemap';
 
 export default function Portfolio({
   holdingsData,
@@ -24,6 +25,7 @@ export default function Portfolio({
       </div>
       <HoldingsList holdingsData={holdingsData} />
       <StockCards holdingsData={holdingsData} priceData={priceData} />
+      <StockPieChart holdingsData={holdingsData} priceData={priceData} />
     </div>
   );
 }
