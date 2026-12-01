@@ -25,7 +25,7 @@ export default function DashboardPage() {
       <header className="col-start-1 col-span-2 row-start-1 row-span-1 relative border-b border-white/10 bg-slate-950/70 px-6 py-4 backdrop-blur">
         <Header />
       </header>
-      <main className="col-start-2 col-span-1 row-start-2 row-span-2">
+      <main className="col-start-2 col-span-1 row-start-2 row-span-2 overflow-y-auto">
         <DashboardPageBody activeSection={activeSection} />
       </main>
     </div>

@@ -119,19 +119,38 @@ export default function StockTreemap({
               nodeGap={4}
               content={(node) => renderRoundedTile(node, totalValue)}
             >
-              {/* tooltip makes sense for nodes that occupy very little space on the treemap but should generally not render for most nodes (value is rendered as text under stock ticker). refactor or remove eventually */}
-              {/*<Tooltip
+              <Tooltip
                 contentStyle={{
-                  backgroundColor: '#0f172a',
-                  border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '12px',
-                  color: '#f1f5f9',
-                  boxShadow: '0 20px 25px -5px rgba(0,0,0,0.3)',
+                  padding: 0,
+                  border: 'none',
+                  background: 'transparent',
                 }}
-                itemStyle={{ color: '#7dd3fc' }}
-                labelStyle={{ color: '#f1f5f9', fontWeight: 600 }}
-                formatter={(value) => [`$${Number(value).toFixed(2)}`, 'Value']}
-              />*/}
+                content={({ active, payload }) => {
+                  if (!active || !payload?.length) return null;
+
+                  const holding = payload[0]?.payload as
+                    { name?: string; value?: number } | undefined;
+                  if (!holding) return null;
+
+                  const value = Number(holding.value ?? 0);
+                  const percentage =
+                    totalValue > 0 ? (value / totalValue) * 100 : 0;
+
+                  return (
+                    <div className="rounded-xl border border-white/10 bg-slate-950 px-4 py-3 shadow-2xl shadow-black/30">
+                      <p className="font-semibold text-slate-100">
+                        {holding.name ?? ''}
+                      </p>
+                      <p className="mt-1 text-sm tabular-nums text-sky-300">
+                        ${value.toFixed(2)}
+                      </p>
+                      <p className="text-xs tabular-nums text-slate-400">
+                        {percentage.toFixed(2)}% of portfolio
+                      </p>
+                    </div>
+                  );
+                }}
+              />
             </Treemap>
           </ResponsiveContainer>
         </div>
