@@ -30,7 +30,7 @@ A full-stack trading dashboard for simulating stock trading, managing portfolios
 </p>
 <hr/>
 <p align="center">
-<img width="640" height="360" alt="portfolio" src="https://github.com/user-attachments/assets/8364434a-907a-4794-92fb-86b35e2e06d4" />
+<img width="640" height="360" alt="portfolio" src="https://github.com/user-attachments/assets/ff4c761b-89b2-4854-92c5-28a5ebc515c1" />
 
   <br>
  <em>Portfolio section</em>
