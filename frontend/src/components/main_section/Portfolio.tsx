@@ -23,9 +23,21 @@ export default function Portfolio({
           Review your holdings and their current market value.
         </p>
       </div>
-      <HoldingsList holdingsData={holdingsData} />
-      <StockCards holdingsData={holdingsData} priceData={priceData} />
-      <StockTreemap holdingsData={holdingsData} priceData={priceData} />
+      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)] xl:items-start">
+        <StockTreemap holdingsData={holdingsData} priceData={priceData} />
+        <HoldingsList holdingsData={holdingsData} />
+      </section>
+      <section>
+        <div className="mb-4">
+          <h2 className="text-lg font-semibold text-slate-100">
+            Price movement
+          </h2>
+          <p className="mt-1 text-sm text-slate-400">
+            Current prices and today&#39;s change for each holding.
+          </p>
+        </div>
+        <StockCards holdingsData={holdingsData} priceData={priceData} />
+      </section>
     </div>
   );
 }
