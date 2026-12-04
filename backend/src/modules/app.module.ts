@@ -20,6 +20,8 @@ import { CacheService } from '../services/cache.service';
 import { CacheModule } from '@nestjs/cache-manager';
 import { AccountController } from '../controllers/account.controller';
 import { AccountService } from '../services/account.service';
+import { TwelvedataController } from '../controllers/twelvedata.controller';
+import { TwelvedataService } from '../services/twelvedata.service';
 
 @Module({
   imports: [
@@ -36,6 +38,7 @@ import { AccountService } from '../services/account.service';
     UserController,
     WatchlistController,
     FinnhubController,
+    TwelvedataController,
     AuthController,
     HoldingController,
     TradeController,
@@ -45,6 +48,7 @@ import { AccountService } from '../services/account.service';
     UserService,
     WatchlistService,
     FinnhubService,
+    TwelvedataService,
     PrismaService,
     AuthService,
     HoldingService,
