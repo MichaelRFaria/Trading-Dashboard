@@ -1,14 +1,33 @@
-import { finnhubStockSymbolLookup } from '@/src/helper/api';
 import {
+  finnhubAnalystRecommendations,
+  finnhubStockSymbolLookup,
+} from '@/src/helper/api';
+import {
+  StockAnalystLookupResponseSuccess,
   StockSymbolLookupRequest,
-  StockSymbolLookupResponse,
+  StockSymbolLookupResponseSuccess,
 } from '@/src/types/stock';
-import React from 'react';
+import React, { useState } from 'react';
 import { useNotification } from '@/src/components/common/NotificationProvider';
 import FormInput from '@/src/components/common/FormInput';
 
 export default function FinnhubLookupForm() {
   const { showNotification } = useNotification();
+  const [stockInfo, setStockInfo] = useState<StockSymbolLookupResponseSuccess>({
+    description: '',
+    stock_symbol: '',
+    type: '',
+  });
+  const [analystRecommendations, setAnalystRecommendations] =
+    useState<StockAnalystLookupResponseSuccess>({
+      buy: 0,
+      hold: 0,
+      period: '',
+      sell: 0,
+      strongBuy: 0,
+      strongSell: 0,
+      symbol: '',
+    });
 
   const finnhubLookupFormSubmission = async (
     event: React.SubmitEvent<HTMLFormElement>,
@@ -22,19 +41,40 @@ export default function FinnhubLookupForm() {
       stock_symbol: formData.get('stock_symbol') as string,
     };
 
-    const response: StockSymbolLookupResponse | null =
-      await finnhubStockSymbolLookup(request);
+    const messages: string[] = [];
 
-    if (response === null) {
-      showNotification('Something went wrong, please try again');
-      return;
+    try {
+      const [stockInfoResponse, analystsResponse] = await Promise.all([
+        finnhubStockSymbolLookup(request),
+        finnhubAnalystRecommendations(request),
+      ]);
+
+      if (stockInfoResponse === null || analystsResponse === null) {
+        messages.push('Something went wrong, please try again');
+      } else {
+        if ('message' in stockInfoResponse) {
+          messages.push(stockInfoResponse.message);
+        } else {
+          setStockInfo(stockInfoResponse);
+        }
+
+        if ('message' in analystsResponse) {
+          messages.push(analystsResponse.message);
+        } else {
+          setAnalystRecommendations(analystsResponse);
+        }
+      }
+    } catch (error) {
+      console.error('Error when fetching Finnhub data', error);
+      messages.push('Something went wrong, please try again');
     }
 
-    if ('message' in response) {
-      showNotification(response.message);
+    if (messages.length > 0) {
+      showNotification(messages.join(' '));
     }
 
-    showNotification(JSON.stringify(response));
+    console.log(analystRecommendations);
+    console.log(stockInfo);
   };
 
   return (

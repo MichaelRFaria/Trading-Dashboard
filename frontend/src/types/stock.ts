@@ -11,6 +11,18 @@ export type StockSymbolLookupResponseSuccess = {
   type: string;
 };
 
+export type StockAnalystLookupResponse = StockAnalystLookupResponseSuccess | StockSymbolLookupResponseFailure;
+
+export type StockAnalystLookupResponseSuccess = {
+  strongBuy: number;
+  buy: number;
+  hold: number;
+  strongSell: number;
+  sell: number;
+  period: string;
+  symbol: string;
+};
+
 export type StockSymbolLookupResponseFailure = {
   message: string;
   error: string;
@@ -27,10 +39,6 @@ export type GainsResponse = {
   lifetime_unrealised_gains: number;
   todays_realised_gains: number;
   todays_unrealised_gains: number;
-};
-
-export type FinnhubPriceLookupRequest = {
-  stock_symbol: string;
 };
 
 export type FinnhubPriceLookupResponse =

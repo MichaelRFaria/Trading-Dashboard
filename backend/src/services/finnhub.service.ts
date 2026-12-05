@@ -16,6 +16,7 @@ import * as process from 'process';
 import { AxiosError } from 'axios';
 import { CacheService } from './cache.service';
 
+// rate limit: 60 API calls per minute (up to 30 calls per second)
 @Injectable()
 export class FinnhubService {
   constructor(
@@ -43,6 +44,46 @@ export class FinnhubService {
           description: stockData.description,
           stock_symbol: stockData.symbol,
           type: stockData.type,
+        };
+      },
+    );
+  }
+
+  async analystRecommendations(dto: FinnhubSymbolLookupDto) {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+    return this.cacheService.getOrSet(
+      `finnhub:analyst:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get(
+            'https://finnhub.io/api/v1/stock/recommendation',
+            {
+              params: { symbol: symbol, token: process.env.FINNHUB_API_KEY },
+            },
+          ),
+        );
+
+        //console.log(data);
+
+        const recommendations = Array.isArray(data) ? data : [];
+        const analystData = recommendations
+          .filter((item) => item.symbol === symbol)
+          .reduce(
+            (latest, item) =>
+              !latest || item.period > latest.period ? item : latest,
+            undefined,
+          );
+        if (!analystData) throw new NotFoundException(`${symbol} not found`);
+
+        return {
+          strongBuy: analystData.strongBuy,
+          buy: analystData.buy,
+          hold: analystData.hold,
+          strongSell: analystData.strongSell,
+          sell: analystData.sell,
+          period: analystData.period,
+          symbol: analystData.symbol,
         };
       },
     );
@@ -92,7 +133,6 @@ export class FinnhubService {
       return cached;
     } else {
       return await this.getLatestPrice({ stock_symbol: symbol });
-
     }
   }
 

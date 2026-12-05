@@ -1,8 +1,7 @@
 // function to get the authenticated user
 import {
-  FinnhubPriceLookupRequest,
-  FinnhubPriceLookupResponse,
   GainsResponse,
+  StockAnalystLookupResponse,
   StockSymbolLookupRequest,
   StockSymbolLookupResponse,
 } from '@/src/types/stock';
@@ -160,18 +159,16 @@ export async function finnhubStockSymbolLookup(
     'GET',
   );
 }
-
-export async function finnhubPriceQuote(
-  data: FinnhubPriceLookupRequest,
-): Promise<FinnhubPriceLookupResponse | null> {
+export async function finnhubAnalystRecommendations(
+  data: StockSymbolLookupRequest,
+): Promise<StockAnalystLookupResponse | null> {
   const params = new URLSearchParams({
     stock_symbol: data.stock_symbol,
   });
 
-  return await fetchUrl<FinnhubPriceLookupResponse>(
-    `/finnhub/price?${params.toString()}`,
+  return await fetchUrl<StockAnalystLookupResponse>(
+    `/finnhub/analyst-recommendations?${params.toString()}`,
     'GET',
-    data,
   );
 }
 
