@@ -11,7 +11,8 @@ export type StockSymbolLookupResponseSuccess = {
   type: string;
 };
 
-export type StockAnalystLookupResponse = StockAnalystLookupResponseSuccess | StockSymbolLookupResponseFailure;
+export type StockAnalystLookupResponse =
+  StockAnalystLookupResponseSuccess | StockSymbolLookupResponseFailure;
 
 export type StockAnalystLookupResponseSuccess = {
   strongBuy: number;
@@ -21,6 +22,25 @@ export type StockAnalystLookupResponseSuccess = {
   sell: number;
   period: string;
   symbol: string;
+};
+
+export type StockEarningsLookupResponse =
+  StockEarningsLookupResponseSuccess | StockSymbolLookupResponseFailure;
+
+export type StockEarningsLookupResponseSuccess = {
+  data: StockEarningsDataItem[];
+};
+
+export type StockEarningsDataItem = {
+  date: string;
+  epsActual: number;
+  epsEstimate: number;
+  hour: string;
+  quarter: number;
+  revenueActual: number;
+  revenueEstimate: number;
+  symbol: string;
+  year: number;
 };
 
 export type StockSymbolLookupResponseFailure = {

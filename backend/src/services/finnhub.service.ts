@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  FinnhubEarningsCalendarAPIArrayItemType,
   FinnhubExchangeLookupDto,
   FinnhubPriceLookupDto,
   FinnhubPriceResponseDto,
@@ -84,6 +85,48 @@ export class FinnhubService {
           sell: analystData.sell,
           period: analystData.period,
           symbol: analystData.symbol,
+        };
+      },
+    );
+  }
+
+  async earningsCalendar(dto: FinnhubSymbolLookupDto) {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+    const today = new Date();
+    const fromDate = new Date(today);
+    fromDate.setUTCMonth(fromDate.getUTCMonth() - 1);
+    const toDate = new Date(today);
+    toDate.setUTCFullYear(toDate.getUTCFullYear() + 1);
+    const from = fromDate.toISOString().slice(0, 10);
+    const to = toDate.toISOString().slice(0, 10);
+
+    return this.cacheService.getOrSet(
+      `finnhub:earnings:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get('https://finnhub.io/api/v1/calendar/earnings', {
+            params: {
+              from,
+              to,
+              symbol,
+              token: process.env.FINNHUB_API_KEY,
+            },
+          }),
+        );
+
+        console.log(data);
+        console.log(data.earningsCalendar);
+
+        const earnings: FinnhubEarningsCalendarAPIArrayItemType[] =
+          Array.isArray(data.earningsCalendar) ? data.earningsCalendar : [];
+
+        if (earnings.length === 0) {
+          throw new NotFoundException(`${symbol} not found`);
+        }
+
+        return {
+          data: earnings,
         };
       },
     );

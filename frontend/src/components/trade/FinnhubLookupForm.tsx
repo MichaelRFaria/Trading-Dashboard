@@ -1,9 +1,11 @@
 import {
   finnhubAnalystRecommendations,
+  finnhubEarningsCalendar,
   finnhubStockSymbolLookup,
 } from '@/src/helper/api';
 import {
   StockAnalystLookupResponseSuccess,
+  StockEarningsLookupResponseSuccess,
   StockSymbolLookupRequest,
   StockSymbolLookupResponseSuccess,
 } from '@/src/types/stock';
@@ -28,6 +30,9 @@ export default function FinnhubLookupForm() {
       strongSell: 0,
       symbol: '',
     });
+  const [earnings, setEarnings] = useState<StockEarningsLookupResponseSuccess>({
+    data: [],
+  });
 
   const finnhubLookupFormSubmission = async (
     event: React.SubmitEvent<HTMLFormElement>,
@@ -44,12 +49,18 @@ export default function FinnhubLookupForm() {
     const messages: string[] = [];
 
     try {
-      const [stockInfoResponse, analystsResponse] = await Promise.all([
-        finnhubStockSymbolLookup(request),
-        finnhubAnalystRecommendations(request),
-      ]);
+      const [stockInfoResponse, analystsResponse, earningsResponse] =
+        await Promise.all([
+          finnhubStockSymbolLookup(request),
+          finnhubAnalystRecommendations(request),
+          finnhubEarningsCalendar(request),
+        ]);
 
-      if (stockInfoResponse === null || analystsResponse === null) {
+      if (
+        stockInfoResponse === null ||
+        analystsResponse === null ||
+        earningsResponse === null
+      ) {
         messages.push('Something went wrong, please try again');
       } else {
         if ('message' in stockInfoResponse) {
@@ -63,6 +74,12 @@ export default function FinnhubLookupForm() {
         } else {
           setAnalystRecommendations(analystsResponse);
         }
+
+        if ('message' in earningsResponse) {
+          messages.push(earningsResponse.message);
+        } else {
+          setEarnings(earningsResponse);
+        }
       }
     } catch (error) {
       console.error('Error when fetching Finnhub data', error);
@@ -75,6 +92,7 @@ export default function FinnhubLookupForm() {
 
     console.log(analystRecommendations);
     console.log(stockInfo);
+    console.log(earnings.data);
   };
 
   return (
