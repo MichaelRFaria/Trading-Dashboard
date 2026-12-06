@@ -43,6 +43,25 @@ export type StockEarningsDataItem = {
   year: number;
 };
 
+export type StockEarningsSurprisesLookupResponse =
+  | StockEarningsSurprisesLookupResponseSuccess
+  | StockSymbolLookupResponseFailure;
+
+export type StockEarningsSurprisesLookupResponseSuccess = {
+  data: StockEarningsSurprisesDataItem[];
+};
+
+export type StockEarningsSurprisesDataItem = {
+  actual: number;
+  estimate: number;
+  period: string;
+  quarter: number;
+  surprise: number;
+  surprisePercent: number;
+  symbol: string;
+  year: number;
+};
+
 export type StockSymbolLookupResponseFailure = {
   message: string;
   error: string;

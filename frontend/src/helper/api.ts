@@ -3,6 +3,8 @@ import {
   GainsResponse,
   StockAnalystLookupResponse,
   StockEarningsLookupResponse,
+  StockEarningsLookupResponseSuccess,
+  StockEarningsSurprisesLookupResponse,
   StockSymbolLookupRequest,
   StockSymbolLookupResponse,
 } from '@/src/types/stock';
@@ -183,6 +185,19 @@ export async function finnhubEarningsCalendar(
 
   return await fetchUrl<StockEarningsLookupResponse>(
     `/finnhub/earnings-calendar?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubEarningsSurprises(
+  data: StockSymbolLookupRequest,
+): Promise<StockEarningsSurprisesLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+  });
+
+  return await fetchUrl<StockEarningsSurprisesLookupResponse>(
+    `/finnhub/eps-surprises?${params.toString()}`,
     'GET',
   );
 }

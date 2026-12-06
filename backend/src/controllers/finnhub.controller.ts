@@ -27,13 +27,22 @@ export class FinnhubController {
     return this.finnHubService.analystRecommendations(finnHubSymbolLookupDto);
   }
 
-  // endpoint for getting the historical and coming earnings release for a company using Finnhub API
+  // endpoint for getting the historical (1 month) and coming earnings release for a company using Finnhub API
   @UseGuards(AuthGuard)
   @Get('earnings-calendar')
   async earningsCalendar(
     @Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto,
   ) {
     return this.finnHubService.earningsCalendar(finnHubSymbolLookupDto);
+  }
+
+  // endpoint for getting the historical (4 quarters) eps surprises for a company using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('eps-surprises')
+  async earningsSurprises(
+    @Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto,
+  ) {
+    return this.finnHubService.earningsSurprises(finnHubSymbolLookupDto);
   }
 
   // endpoint for getting the price of a stock using Finnhub API

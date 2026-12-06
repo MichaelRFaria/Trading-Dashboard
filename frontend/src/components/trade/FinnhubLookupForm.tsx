@@ -1,15 +1,17 @@
 import {
   finnhubAnalystRecommendations,
   finnhubEarningsCalendar,
+  finnhubEarningsSurprises,
   finnhubStockSymbolLookup,
 } from '@/src/helper/api';
 import {
   StockAnalystLookupResponseSuccess,
   StockEarningsLookupResponseSuccess,
+  StockEarningsSurprisesLookupResponseSuccess,
   StockSymbolLookupRequest,
   StockSymbolLookupResponseSuccess,
 } from '@/src/types/stock';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNotification } from '@/src/components/common/NotificationProvider';
 import FormInput from '@/src/components/common/FormInput';
 
@@ -32,7 +34,11 @@ export default function FinnhubLookupForm() {
     });
   const [earnings, setEarnings] = useState<StockEarningsLookupResponseSuccess>({
     data: [],
-  });
+  }); // revenue and eps (actual and estimate) for past month and future (1 year) use for displaying future earnings
+  const [earningsSurprises, setEarningsSurprises] =
+    useState<StockEarningsSurprisesLookupResponseSuccess>({
+      data: [],
+    }); // eps (actual and estimate) for last 4 quarters, use for displaying historical eps
 
   const finnhubLookupFormSubmission = async (
     event: React.SubmitEvent<HTMLFormElement>,
@@ -49,17 +55,23 @@ export default function FinnhubLookupForm() {
     const messages: string[] = [];
 
     try {
-      const [stockInfoResponse, analystsResponse, earningsResponse] =
-        await Promise.all([
-          finnhubStockSymbolLookup(request),
-          finnhubAnalystRecommendations(request),
-          finnhubEarningsCalendar(request),
-        ]);
+      const [
+        stockInfoResponse,
+        analystsResponse,
+        earningsResponse,
+        earningsSurprisesResponse,
+      ] = await Promise.all([
+        finnhubStockSymbolLookup(request),
+        finnhubAnalystRecommendations(request),
+        finnhubEarningsCalendar(request),
+        finnhubEarningsSurprises(request),
+      ]);
 
       if (
         stockInfoResponse === null ||
         analystsResponse === null ||
-        earningsResponse === null
+        earningsResponse === null ||
+        earningsSurprisesResponse === null
       ) {
         messages.push('Something went wrong, please try again');
       } else {
@@ -80,6 +92,12 @@ export default function FinnhubLookupForm() {
         } else {
           setEarnings(earningsResponse);
         }
+
+        if ('message' in earningsSurprisesResponse) {
+          messages.push(earningsSurprisesResponse.message);
+        } else {
+          setEarningsSurprises(earningsSurprisesResponse);
+        }
       }
     } catch (error) {
       console.error('Error when fetching Finnhub data', error);
@@ -89,11 +107,20 @@ export default function FinnhubLookupForm() {
     if (messages.length > 0) {
       showNotification(messages.join(' '));
     }
+  };
 
+  // testing
+  useEffect(() => {
     console.log(analystRecommendations);
     console.log(stockInfo);
     console.log(earnings.data);
-  };
+    console.log(earningsSurprises.data);
+  }, [
+    analystRecommendations,
+    earnings.data,
+    earningsSurprises.data,
+    stockInfo,
+  ]);
 
   return (
     <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-5 shadow-xl shadow-black/20 sm:p-6">

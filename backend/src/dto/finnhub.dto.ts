@@ -33,3 +33,14 @@ export class FinnhubEarningsCalendarAPIArrayItemType {
   symbol: string;
   year: number;
 }
+
+export class FinnhubEPSAPIArrayItemType {
+  actual: number;
+  estimate: number;
+  period: string;
+  quarter: number;
+  surprise: number;
+  surprisePercent: number;
+  symbol: string;
+  year: number;
+}

@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
-  FinnhubEarningsCalendarAPIArrayItemType,
+  FinnhubEarningsCalendarAPIArrayItemType, FinnhubEPSAPIArrayItemType,
   FinnhubExchangeLookupDto,
   FinnhubPriceLookupDto,
   FinnhubPriceResponseDto,
@@ -90,6 +90,7 @@ export class FinnhubService {
     );
   }
 
+  // gives revenue and eps (actual and estimate) for past month and future (indefinite?) use for displaying future earnings
   async earningsCalendar(dto: FinnhubSymbolLookupDto) {
     const symbol = dto.stock_symbol.trim().toUpperCase();
     const today = new Date();
@@ -115,8 +116,8 @@ export class FinnhubService {
           }),
         );
 
-        console.log(data);
-        console.log(data.earningsCalendar);
+        //console.log(data);
+        //console.log(data.earningsCalendar);
 
         const earnings: FinnhubEarningsCalendarAPIArrayItemType[] =
           Array.isArray(data.earningsCalendar) ? data.earningsCalendar : [];
@@ -127,6 +128,40 @@ export class FinnhubService {
 
         return {
           data: earnings,
+        };
+      },
+    );
+  }
+
+  // gives eps (actual and estimate) for the last 4 quarters, use for displaying historical eps
+  async earningsSurprises(dto: FinnhubSymbolLookupDto) {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+
+    return this.cacheService.getOrSet(
+      `finnhub:eps:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get('https://finnhub.io/api/v1/stock/earnings', {
+            params: {
+              symbol,
+              token: process.env.FINNHUB_API_KEY,
+            },
+          }),
+        );
+
+        //console.log(data);
+
+        const eps: FinnhubEPSAPIArrayItemType[] = Array.isArray(data)
+          ? data
+          : [];
+
+        if (eps.length === 0) {
+          throw new NotFoundException(`${symbol} not found`);
+        }
+
+        return {
+          data: eps,
         };
       },
     );
