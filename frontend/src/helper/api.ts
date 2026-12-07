@@ -2,11 +2,21 @@
 import {
   GainsResponse,
   StockAnalystLookupResponse,
+  StockCompanyBasicFinancialsLookupResponse,
+  StockCompanyNewsLookupResponse,
+  StockCompanyPeersLookupResponse,
+  StockCompanyProfileLookupResponse,
   StockEarningsLookupResponse,
-  StockEarningsLookupResponseSuccess,
   StockEarningsSurprisesLookupResponse,
+  StockFilingsLookupResponse,
+  StockFinancialsReportedLookupResponse,
+  StockInsiderSentimentLookupResponse,
+  StockInsiderTransactionsLookupResponse,
+  StockLobbyingLookupResponse,
   StockSymbolLookupRequest,
   StockSymbolLookupResponse,
+  StockUsaSpendingLookupResponse,
+  StockUsptoPatentLookupResponse,
 } from '@/src/types/stock';
 import {
   AuthenticatedUserResponse,
@@ -198,6 +208,149 @@ export async function finnhubEarningsSurprises(
 
   return await fetchUrl<StockEarningsSurprisesLookupResponse>(
     `/finnhub/eps-surprises?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubInsiderSentiment(
+  data: StockSymbolLookupRequest,
+): Promise<StockInsiderSentimentLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+  });
+
+  return await fetchUrl<StockInsiderSentimentLookupResponse>(
+    `/finnhub/insider-sentiment?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubInsiderTransactions(
+  data: StockSymbolLookupRequest,
+): Promise<StockInsiderTransactionsLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+  });
+
+  return await fetchUrl<StockInsiderTransactionsLookupResponse>(
+    `/finnhub/insider-transactions?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubFilings(
+  data: StockSymbolLookupRequest,
+): Promise<StockFilingsLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+  });
+
+  return await fetchUrl<StockFilingsLookupResponse>(
+    `/finnhub/filings?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubFinancialsReported(
+  data: StockSymbolLookupRequest,
+): Promise<StockFinancialsReportedLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+  });
+
+  return await fetchUrl<StockFinancialsReportedLookupResponse>(
+    `/finnhub/financials-reported?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubCompanyBasicFinancials(
+  data: StockSymbolLookupRequest,
+): Promise<StockCompanyBasicFinancialsLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+  });
+
+  return await fetchUrl<StockCompanyBasicFinancialsLookupResponse>(
+    `/finnhub/company-basic-financials?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubCompanyPeers(
+  data: StockSymbolLookupRequest,
+): Promise<StockCompanyPeersLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+  });
+
+  return await fetchUrl<StockCompanyPeersLookupResponse>(
+    `/finnhub/company-peers?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubCompanyNews(
+  data: StockSymbolLookupRequest,
+): Promise<StockCompanyNewsLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+  });
+
+  return await fetchUrl<StockCompanyNewsLookupResponse>(
+    `/finnhub/company-news?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubCompanyProfile(
+  data: StockSymbolLookupRequest,
+): Promise<StockCompanyProfileLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+  });
+
+  return await fetchUrl<StockCompanyProfileLookupResponse>(
+    `/finnhub/company-profile?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubStockLobbying(
+  data: StockSymbolLookupRequest,
+): Promise<StockLobbyingLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+  });
+
+  return await fetchUrl<StockLobbyingLookupResponse>(
+    `/finnhub/stock-lobbying?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubStockUsaSpending(
+  data: StockSymbolLookupRequest,
+): Promise<StockUsaSpendingLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+  });
+
+  return await fetchUrl<StockUsaSpendingLookupResponse>(
+    `/finnhub/stock-usa-spending?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubStockUsptoPatent(
+  data: StockSymbolLookupRequest,
+): Promise<StockUsptoPatentLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+  });
+
+  return await fetchUrl<StockUsptoPatentLookupResponse>(
+    `/finnhub/stock-uspto-patent?${params.toString()}`,
     'GET',
   );
 }

@@ -5,11 +5,22 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
-  FinnhubEarningsCalendarAPIArrayItemType, FinnhubEPSAPIArrayItemType,
+  FinnhubCompanyBasicFinancialsResponseType,
+  FinnhubCompanyNewsArrayItemType,
+  FinnhubCompanyPeersResponseType,
+  FinnhubEarningsCalendarAPIArrayItemType,
+  FinnhubEPSAPIArrayItemType,
   FinnhubExchangeLookupDto,
+  FinnhubFilingsArrayItemType,
+  FinnhubInsiderSentimentArrayItemType,
+  FinnhubInsiderTransactionsArrayItemType,
   FinnhubPriceLookupDto,
   FinnhubPriceResponseDto,
+  FinnhubReportedFinancialsArrayItemType,
+  FinnhubStockLobbyingArrayItemType,
   FinnhubSymbolLookupDto,
+  FinnhubUsaSpendingArrayItemType,
+  FinnhubUsptoPatentArrayItemType,
 } from '../dto/finnhub.dto';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
@@ -162,6 +173,376 @@ export class FinnhubService {
 
         return {
           data: eps,
+        };
+      },
+    );
+  }
+
+  // gets insider sentiment data for US companies calculated using method discussed here (https://medium.com/@stock-api/finnhub-insiders-sentiment-analysis-cc43f9f64b3a).
+  async insiderSentiment(dto: FinnhubSymbolLookupDto) {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+
+    const today = new Date();
+    const fromDate = new Date(today);
+    fromDate.setUTCFullYear(fromDate.getUTCFullYear() - 3); // from the last 3 years (around 30 data points)
+    const toDate = new Date(today);
+    const from = fromDate.toISOString().slice(0, 10);
+    const to = toDate.toISOString().slice(0, 10);
+
+    return this.cacheService.getOrSet(
+      `finnhub:insider-sentiment:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get(
+            'https://finnhub.io/api/v1/stock/insider-sentiment',
+            {
+              params: {
+                symbol,
+                from,
+                to,
+                token: process.env.FINNHUB_API_KEY,
+              },
+            },
+          ),
+        );
+
+        //console.log(data);
+
+        const sentiment: FinnhubInsiderSentimentArrayItemType[] = Array.isArray(
+          data.data,
+        )
+          ? data.data
+          : [];
+
+        //console.log(sentiment);
+
+        if (sentiment.length === 0) {
+          throw new NotFoundException(`${symbol} not found`);
+        }
+
+        return {
+          data: sentiment,
+          symbol: data.symbol ?? symbol,
+        };
+      },
+    );
+  }
+
+  // gets insider transaction data for a company.
+  async insiderTransactions(dto: FinnhubSymbolLookupDto) {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+
+    return this.cacheService.getOrSet(
+      `finnhub:insider-transactions:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get(
+            'https://finnhub.io/api/v1/stock/insider-transactions',
+            {
+              params: { symbol, token: process.env.FINNHUB_API_KEY },
+            },
+          ),
+        );
+
+        const transactions: FinnhubInsiderTransactionsArrayItemType[] =
+          Array.isArray(data.data) ? data.data : [];
+
+        if (transactions.length === 0) {
+          throw new NotFoundException(`${symbol} not found`);
+        }
+
+        return {
+          data: transactions,
+          symbol: data.symbol ?? symbol,
+        };
+      },
+    );
+  }
+
+  // gets SEC filing data for a company.
+  async filings(dto: FinnhubSymbolLookupDto) {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+
+    return this.cacheService.getOrSet(
+      `finnhub:filings:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get('https://finnhub.io/api/v1/stock/filings', {
+            params: { symbol, token: process.env.FINNHUB_API_KEY },
+          }),
+        );
+
+        const filings: FinnhubFilingsArrayItemType[] = Array.isArray(data)
+          ? data
+          : [];
+
+        if (filings.length === 0) {
+          throw new NotFoundException(`${symbol} not found`);
+        }
+
+        return { data: filings };
+      },
+    );
+  }
+
+  // gets reported financial statements for a company.
+  async financialsReported(dto: FinnhubSymbolLookupDto) {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+
+    return this.cacheService.getOrSet(
+      `finnhub:financials-reported:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get(
+            'https://finnhub.io/api/v1/stock/financials-reported',
+            {
+              params: { symbol, token: process.env.FINNHUB_API_KEY },
+            },
+          ),
+        );
+
+        const reports: FinnhubReportedFinancialsArrayItemType[] = Array.isArray(
+          data.data,
+        )
+          ? data.data
+          : [];
+
+        if (reports.length === 0) {
+          throw new NotFoundException(`${symbol} not found`);
+        }
+
+        return {
+          cik: data.cik,
+          data: reports,
+          symbol: data.symbol ?? symbol,
+        };
+      },
+    );
+  }
+
+  // gets basic financial metrics and historical series for a company.
+  async companyBasicFinancials(
+    dto: FinnhubSymbolLookupDto,
+  ): Promise<FinnhubCompanyBasicFinancialsResponseType> {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+
+    return this.cacheService.getOrSet(
+      `finnhub:company-basic-financials:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get('https://finnhub.io/api/v1/stock/metric', {
+            params: {
+              symbol,
+              metric: 'all',
+              token: process.env.FINNHUB_API_KEY,
+            },
+          }),
+        );
+
+        if (!data?.metric || Object.keys(data.metric).length === 0) {
+          throw new NotFoundException(`${symbol} financial metrics not found`);
+        }
+
+        return {
+          ...data,
+          symbol: data.symbol ?? symbol,
+        } as FinnhubCompanyBasicFinancialsResponseType;
+      },
+    );
+  }
+
+  // gets peer company symbols for a company.
+  async companyPeers(
+    dto: FinnhubSymbolLookupDto,
+  ): Promise<FinnhubCompanyPeersResponseType> {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+
+    return this.cacheService.getOrSet(
+      `finnhub:company-peers:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get('https://finnhub.io/api/v1/stock/peers', {
+            params: { symbol, token: process.env.FINNHUB_API_KEY },
+          }),
+        );
+
+        const peers: string[] = Array.isArray(data) ? data : [];
+
+        if (peers.length === 0) {
+          throw new NotFoundException(`${symbol} peers not found`);
+        }
+
+        return { data: peers };
+      },
+    );
+  }
+
+  // gets company news from the past month.
+  async companyNews(dto: FinnhubSymbolLookupDto) {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+    const toDate = new Date();
+    const fromDate = new Date(toDate);
+    fromDate.setUTCMonth(fromDate.getUTCMonth() - 1);
+    const from = fromDate.toISOString().slice(0, 10);
+    const to = toDate.toISOString().slice(0, 10);
+
+    return this.cacheService.getOrSet(
+      `finnhub:company-news:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get('https://finnhub.io/api/v1/company-news', {
+            params: {
+              symbol,
+              from,
+              to,
+              token: process.env.FINNHUB_API_KEY,
+            },
+          }),
+        );
+
+        const news: FinnhubCompanyNewsArrayItemType[] = Array.isArray(data)
+          ? data
+          : [];
+
+        if (news.length === 0) {
+          throw new NotFoundException(`${symbol} news not found`);
+        }
+
+        return { data: news };
+      },
+    );
+  }
+
+  // gets senate lobbying disclosures from the past year.
+  async stockLobbying(dto: FinnhubSymbolLookupDto) {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+    const toDate = new Date();
+    const fromDate = new Date(toDate);
+    fromDate.setUTCFullYear(fromDate.getUTCFullYear() - 1);
+    const from = fromDate.toISOString().slice(0, 10);
+    const to = toDate.toISOString().slice(0, 10);
+
+    return this.cacheService.getOrSet(
+      `finnhub:stock-lobbying:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get('https://finnhub.io/api/v1/stock/lobbying', {
+            params: {
+              symbol,
+              from,
+              to,
+              token: process.env.FINNHUB_API_KEY,
+            },
+          }),
+        );
+
+        const lobbying: FinnhubStockLobbyingArrayItemType[] = Array.isArray(
+          data.data,
+        )
+          ? data.data
+          : [];
+
+        if (lobbying.length === 0) {
+          throw new NotFoundException(`${symbol} lobbying data not found`);
+        }
+
+        return {
+          data: lobbying,
+          symbol: data.symbol ?? symbol,
+        };
+      },
+    );
+  }
+
+  // gets government contract data from the past year.
+  async stockUsaSpending(dto: FinnhubSymbolLookupDto) {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+    const toDate = new Date();
+    const fromDate = new Date(toDate);
+    fromDate.setUTCFullYear(fromDate.getUTCFullYear() - 1);
+    const from = fromDate.toISOString().slice(0, 10);
+    const to = toDate.toISOString().slice(0, 10);
+
+    return this.cacheService.getOrSet(
+      `finnhub:stock-usa-spending:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get('https://finnhub.io/api/v1/stock/usa-spending', {
+            params: {
+              symbol,
+              from,
+              to,
+              token: process.env.FINNHUB_API_KEY,
+            },
+          }),
+        );
+
+        const contracts: FinnhubUsaSpendingArrayItemType[] = Array.isArray(
+          data.data,
+        )
+          ? data.data
+          : [];
+
+        if (contracts.length === 0) {
+          throw new NotFoundException(
+            `${symbol} government contracts not found`,
+          );
+        }
+
+        return {
+          data: contracts,
+          symbol: data.symbol ?? symbol,
+        };
+      },
+    );
+  }
+
+  // gets patent data from the past year.
+  async stockUsptoPatent(dto: FinnhubSymbolLookupDto) {
+    const symbol = dto.stock_symbol.trim().toUpperCase();
+    const toDate = new Date();
+    const fromDate = new Date(toDate);
+    fromDate.setUTCFullYear(fromDate.getUTCFullYear() - 1);
+    const from = fromDate.toISOString().slice(0, 10);
+    const to = toDate.toISOString().slice(0, 10);
+
+    return this.cacheService.getOrSet(
+      `finnhub:stock-uspto-patent:${symbol}`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get('https://finnhub.io/api/v1/stock/uspto-patent', {
+            params: {
+              symbol,
+              from,
+              to,
+              token: process.env.FINNHUB_API_KEY,
+            },
+          }),
+        );
+
+        const patents: FinnhubUsptoPatentArrayItemType[] = Array.isArray(
+          data.data,
+        )
+          ? data.data
+          : [];
+
+        if (patents.length === 0) {
+          throw new NotFoundException(`${symbol} patent data not found`);
+        }
+
+        return {
+          data: patents,
+          symbol: data.symbol ?? symbol,
         };
       },
     );

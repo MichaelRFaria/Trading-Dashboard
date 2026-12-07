@@ -45,6 +45,97 @@ export class FinnhubController {
     return this.finnHubService.earningsSurprises(finnHubSymbolLookupDto);
   }
 
+  // endpoint for getting the insider sentiment (Monthly Share Purchase Ratio (MSPR)) for a company using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('insider-sentiment')
+  async insiderSentiment(
+    @Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto,
+  ) {
+    return this.finnHubService.insiderSentiment(finnHubSymbolLookupDto);
+  }
+
+  // endpoint for getting insider transactions for a company using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('insider-transactions')
+  async insiderTransactions(
+    @Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto,
+  ) {
+    return this.finnHubService.insiderTransactions(finnHubSymbolLookupDto);
+  }
+
+  // endpoint for getting company filings using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('filings')
+  async filings(@Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto) {
+    return this.finnHubService.filings(finnHubSymbolLookupDto);
+  }
+
+  // endpoint for getting reported company financials using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('financials-reported')
+  async financialsReported(
+    @Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto,
+  ) {
+    return this.finnHubService.financialsReported(finnHubSymbolLookupDto);
+  }
+
+  // endpoint for getting company basic financial metrics using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('company-basic-financials')
+  async companyBasicFinancials(
+    @Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto,
+  ) {
+    return this.finnHubService.companyBasicFinancials(finnHubSymbolLookupDto);
+  }
+
+  // endpoint for getting peer company symbols using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('company-peers')
+  async companyPeers(@Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto) {
+    return this.finnHubService.companyPeers(finnHubSymbolLookupDto);
+  }
+
+  // endpoint for getting company news using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('company-news')
+  async companyNews(@Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto) {
+    return this.finnHubService.companyNews(finnHubSymbolLookupDto);
+  }
+
+  // endpoint for getting a company's profile using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('company-profile')
+  async companyProfile(
+    @Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto,
+  ) {
+    return this.finnHubService.companyProfile(finnHubSymbolLookupDto);
+  }
+
+  // endpoint for getting senate lobbying disclosures using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('stock-lobbying')
+  async stockLobbying(@Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto) {
+    return this.finnHubService.stockLobbying(finnHubSymbolLookupDto);
+  }
+
+  // endpoint for getting government contract data using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('stock-usa-spending')
+  async stockUsaSpending(
+    @Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto,
+  ) {
+    return this.finnHubService.stockUsaSpending(finnHubSymbolLookupDto);
+  }
+
+  // endpoint for getting USPTO patent data using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('stock-uspto-patent')
+  async stockUsptoPatent(
+    @Query() finnHubSymbolLookupDto: FinnhubSymbolLookupDto,
+  ) {
+    return this.finnHubService.stockUsptoPatent(finnHubSymbolLookupDto);
+  }
+
   // endpoint for getting the price of a stock using Finnhub API
   @UseGuards(AuthGuard)
   @Get('price')
