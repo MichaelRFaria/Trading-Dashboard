@@ -184,7 +184,7 @@ export class FinnhubService {
 
     const today = new Date();
     const fromDate = new Date(today);
-    fromDate.setUTCFullYear(fromDate.getUTCFullYear() - 3); // from the last 3 years (around 30 data points)
+    fromDate.setUTCFullYear(fromDate.getUTCFullYear() - 2); // from the last 3 years (around 30 data points)
     const toDate = new Date(today);
     const from = fromDate.toISOString().slice(0, 10);
     const to = toDate.toISOString().slice(0, 10);

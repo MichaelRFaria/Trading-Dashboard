@@ -71,14 +71,11 @@ export type StockInsiderSentimentLookupResponseSuccess = {
 };
 
 export type StockInsiderSentimentDataItem = {
-  actual: number;
-  estimate: number;
-  period: string;
-  quarter: number;
-  surprise: number;
-  surprisePercent: number;
   symbol: string;
   year: number;
+  month: number;
+  change: number;
+  mspr: number;
 };
 
 export type StockInsiderTransactionsLookupResponse =
@@ -140,10 +137,17 @@ export type StockFinancialsReportedDataItem = {
   filedDate: string;
   acceptedDate: string;
   report: {
-    bs: Record<string, number>;
-    cf: Record<string, number>;
-    ic: Record<string, number>;
+    bs: Record<string, StockReportedFinancialLineItem>;
+    cf: Record<string, StockReportedFinancialLineItem>;
+    ic: Record<string, StockReportedFinancialLineItem>;
   };
+};
+
+export type StockReportedFinancialLineItem = {
+  concept: string;
+  unit: string;
+  label: string;
+  value: number;
 };
 
 export type StockCompanyBasicFinancialsLookupResponse =
