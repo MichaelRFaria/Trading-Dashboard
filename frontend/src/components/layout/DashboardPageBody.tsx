@@ -28,6 +28,7 @@ import { useNotification } from '@/src/components/common/NotificationProvider';
 import Settings from '@/src/components/main_section/Settings';
 import { AccountsListItem } from '@/src/types/account';
 import { HoldingsDataItem, HoldingsPricesData } from '@/src/types/holding';
+import Search from '@/src/components/main_section/Search';
 
 // function to map finnhub price lookup failures to price values with 0
 function normalizePriceData(
@@ -185,6 +186,8 @@ export default function DashboardPageBody({
           getWatchlistDataAsync={fetchDashboardData}
         />
       );
+    case 'search':
+      return <Search />;
     case 'trade':
       return (
         <Trade

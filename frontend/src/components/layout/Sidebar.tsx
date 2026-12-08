@@ -68,6 +68,13 @@ export default function Sidebar({
             Watchlist
           </button>
           <button
+            className={navButtonClass('search')}
+            aria-current={activeSection === 'search' ? 'page' : undefined}
+            onClick={() => setActiveSectionAction('search')}
+          >
+            Search
+          </button>
+          <button
             className={navButtonClass('trade')}
             aria-current={activeSection === 'trade' ? 'page' : undefined}
             onClick={() => setActiveSectionAction('trade')}

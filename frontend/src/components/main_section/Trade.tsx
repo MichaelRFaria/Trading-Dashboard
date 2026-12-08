@@ -1,7 +1,6 @@
-import FinnhubLookupForm from '@/src/components/trade/FinnhubLookupForm';
 import TradeForm from '@/src/components/trade/TradeForm';
 
-import {HoldingsDataItem} from "@/src/types/holding";
+import { HoldingsDataItem } from '@/src/types/holding';
 
 export default function Trade({
   holdingsData,
@@ -20,11 +19,11 @@ export default function Trade({
           Trade
         </h1>
         <p className="mt-2 text-sm leading-6 text-slate-400">
-          Look up a stock or place a buy or sell order.
+          Place a buy or sell order.
         </p>
       </div>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <FinnhubLookupForm />
+      <div className="grid grid-cols-1 gap-5">
+        {/*HoldingsList.tsx could go here??*/}
         <TradeForm
           getHoldingsDataAsync={getHoldingsDataAsync}
           holdingsData={holdingsData}
