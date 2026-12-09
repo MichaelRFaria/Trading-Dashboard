@@ -43,6 +43,20 @@ A full-stack trading dashboard for simulating stock trading, managing portfolios
 </p>
 <hr/>
 <p align="center">
+<img width="640" height="360" alt="search1" src="https://github.com/user-attachments/assets/b1858471-3833-4f44-a0f6-3b02bec54e55" />
+<img width="640" height="360" alt="search2" src="https://github.com/user-attachments/assets/3b258fa2-8ae8-4e12-978e-9f94ba940819" />
+<img width="640" height="360" alt="search3" src="https://github.com/user-attachments/assets/e115a416-03ac-44bb-8710-d98d18b84eee" />
+<img width="640" height="360" alt="search4" src="https://github.com/user-attachments/assets/8b808aef-feff-4d39-b515-1afaf3ddf816" />
+<img width="640" height="360" alt="search5" src="https://github.com/user-attachments/assets/f5538f93-416f-440b-b759-d48c8cebed02" />
+<img width="640" height="360" alt="search6" src="https://github.com/user-attachments/assets/7bd625a7-58c3-450e-b89e-f69962d3feda" />
+<img width="640" height="360" alt="search7" src="https://github.com/user-attachments/assets/49505558-7c6f-403c-9ce0-1e4529d66111" />
+<img width="640" height="360" alt="search8" src="https://github.com/user-attachments/assets/7930620e-1388-4f6c-9780-bf094a13a7f2" />
+
+ <br>
+ <em>Search section</em>
+</p>
+<hr/>
+<p align="center">
 <img width="640" height="360" alt="trade" src="https://github.com/user-attachments/assets/9df2415e-b65d-4f1b-92c6-1734aac12e70" />
  <br>
  <em>Trade section</em>
