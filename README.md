@@ -2,17 +2,15 @@
 A full-stack trading dashboard for simulating stock trading, managing portfolios, and tracking investment performance.
 
 ### Features
-- User registration and JWT-based authentication
-- Stock search and real-time market data integration via Finnhub
-- Account balance management and multiple accounts
-- Personal stock watchlists
-- Simulated stock trading (buy/sell orders)
-- Portfolio, holdings, and trade history management
-- Realised and unrealised profit/loss tracking (including daily performance)
-- Portfolio performance metrics and analytics
-- Weighted-average cost basis calculated from trade history
-- Caching to reduce external API requests and mitigate rate limiting
-- Protected API endpoints using custom [NestJS guards](https://docs.nestjs.com/guards)
+- Real-time market data integration via Finnhub
+- Account and balance management systems
+- Rich portfolio performance metrics and analytics including realised and unrealised profit/loss tracking utilising a weighted-average cost basis
+- Stock watchlist system with the ability to add tracked price targets and notes to stocks
+- Stock searching system retrieving comprehensive company data including quarterly earnings, analyst recommendations, insider transactions, SEC filings, patents and more.
+- Simulated stock trading (buy and sell market orders)
+- JWT-based authentication and session management
+- Custom caching system to reduce external API requests mitigating rate limiting and speeding up response times
+- API security using custom [NestJS guards](https://docs.nestjs.com/guards)
 
 ## Gallery
 <p align="center">
