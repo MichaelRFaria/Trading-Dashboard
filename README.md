@@ -2,17 +2,15 @@
 A full-stack trading dashboard for simulating stock trading, managing portfolios, and tracking investment performance.
 
 ### Features
-- User registration and JWT-based authentication
-- Stock search and real-time market data integration via Finnhub
-- Account balance management and multiple accounts
-- Personal stock watchlists
-- Simulated stock trading (buy/sell orders)
-- Portfolio, holdings, and trade history management
-- Realised and unrealised profit/loss tracking (including daily performance)
-- Portfolio performance metrics and analytics
-- Weighted-average cost basis calculated from trade history
-- Caching to reduce external API requests and mitigate rate limiting
-- Protected API endpoints using custom [NestJS guards](https://docs.nestjs.com/guards)
+- Real-time market data integration via Finnhub
+- Account and balance management systems
+- Rich portfolio performance metrics and analytics including realised and unrealised profit/loss tracking utilising a weighted-average cost basis
+- Stock watchlist system with the ability to add tracked price targets and notes to stocks
+- Stock searching system retrieving comprehensive company data including quarterly earnings, analyst recommendations, insider transactions, SEC filings, patents and more.
+- Simulated stock trading (buy and sell market orders)
+- JWT-based authentication and session management
+- Custom caching system to reduce external API requests mitigating rate limiting and speeding up response times
+- API security using custom [NestJS guards](https://docs.nestjs.com/guards)
 
 ## Gallery
 <p align="center">
@@ -40,6 +38,20 @@ A full-stack trading dashboard for simulating stock trading, managing portfolios
 <img width="640" height="360" alt="watchlist" src="https://github.com/user-attachments/assets/f3610b0d-ef8e-4cdd-84ce-bd3d7e2040ba" />
  <br>
  <em>Watchlist section</em>
+</p>
+<hr/>
+<p align="center">
+<img width="640" height="360" alt="search1" src="https://github.com/user-attachments/assets/b1858471-3833-4f44-a0f6-3b02bec54e55" />
+<img width="640" height="360" alt="search2" src="https://github.com/user-attachments/assets/3b258fa2-8ae8-4e12-978e-9f94ba940819" />
+<img width="640" height="360" alt="search3" src="https://github.com/user-attachments/assets/e115a416-03ac-44bb-8710-d98d18b84eee" />
+<img width="640" height="360" alt="search4" src="https://github.com/user-attachments/assets/8b808aef-feff-4d39-b515-1afaf3ddf816" />
+<img width="640" height="360" alt="search5" src="https://github.com/user-attachments/assets/f5538f93-416f-440b-b759-d48c8cebed02" />
+<img width="640" height="360" alt="search6" src="https://github.com/user-attachments/assets/7bd625a7-58c3-450e-b89e-f69962d3feda" />
+<img width="640" height="360" alt="search7" src="https://github.com/user-attachments/assets/49505558-7c6f-403c-9ce0-1e4529d66111" />
+<img width="640" height="360" alt="search8" src="https://github.com/user-attachments/assets/7930620e-1388-4f6c-9780-bf094a13a7f2" />
+
+ <br>
+ <em>Search section</em>
 </p>
 <hr/>
 <p align="center">
