@@ -14,6 +14,8 @@ import {
   FinnhubFilingsArrayItemType,
   FinnhubInsiderSentimentArrayItemType,
   FinnhubInsiderTransactionsArrayItemType,
+  FinnhubIpoCalendarAPIArrayItemType,
+  FinnhubMarketHolidayArrayItemType,
   FinnhubPriceLookupDto,
   FinnhubPriceResponseDto,
   FinnhubReportedFinancialsArrayItemType,
@@ -543,6 +545,97 @@ export class FinnhubService {
         return {
           data: patents,
           symbol: data.symbol ?? symbol,
+        };
+      },
+    );
+  }
+
+  // Gets recent and upcoming IPOs. (configured a time range of the last month and next month)
+  async ipoCalendar() {
+    const today = new Date();
+    const fromDate = new Date(today);
+    fromDate.setUTCMonth(fromDate.getUTCMonth() - 1);
+    const toDate = new Date(today);
+    toDate.setUTCMonth(toDate.getUTCMonth() + 1);
+    const from = fromDate.toISOString().slice(0, 10);
+    const to = toDate.toISOString().slice(0, 10);
+
+    return this.cacheService.getOrSet(`finnhub:ipo`, 300_000, async () => {
+      const { data } = await firstValueFrom(
+        this.httpService.get('https://finnhub.io/api/v1/calendar/ipo', {
+          params: {
+            from,
+            to,
+            token: process.env.FINNHUB_API_KEY,
+          },
+        }),
+      );
+
+      //console.log(data);
+
+      const ipoCalendar: FinnhubIpoCalendarAPIArrayItemType[] = Array.isArray(
+        data.ipoCalendar,
+      )
+        ? data.ipoCalendar
+        : [];
+
+      //console.log(ipoCalendar);
+
+      return { data: ipoCalendar };
+    });
+  }
+
+  // Gets general market news.
+  async marketNews() {
+    return this.cacheService.getOrSet(
+      `finnhub:market-news:general`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get('https://finnhub.io/api/v1/news', {
+            params: {
+              category: 'general',
+              token: process.env.FINNHUB_API_KEY,
+            },
+          }),
+        );
+
+        const news: FinnhubCompanyNewsArrayItemType[] = Array.isArray(data)
+          ? data
+          : [];
+
+        return { data: news };
+      },
+    );
+  }
+
+  // Gets US market holidays.
+  async marketHoliday() {
+    return this.cacheService.getOrSet(
+      `finnhub:market-holiday:US`,
+      300_000,
+      async () => {
+        const { data } = await firstValueFrom(
+          this.httpService.get(
+            'https://finnhub.io/api/v1/stock/market-holiday',
+            {
+              params: {
+                exchange: 'US',
+                token: process.env.FINNHUB_API_KEY,
+              },
+            },
+          ),
+        );
+
+        const holidays: FinnhubMarketHolidayArrayItemType[] = Array.isArray(
+          data.data,
+        )
+          ? data.data
+          : [];
+        return {
+          data: holidays,
+          exchange: data.exchange ?? 'US',
+          timezone: data.timezone,
         };
       },
     );

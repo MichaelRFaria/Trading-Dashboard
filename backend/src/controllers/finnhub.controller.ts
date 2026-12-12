@@ -136,6 +136,34 @@ export class FinnhubController {
     return this.finnHubService.stockUsptoPatent(finnHubSymbolLookupDto);
   }
 
+  // endpoint for getting the recent and upcoming IPOs using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('ipo-calendar')
+  async ipoCalendar() {
+    return this.finnHubService.ipoCalendar();
+  }
+
+  // endpoint for getting general market news using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('market-news')
+  async marketNews() {
+    return this.finnHubService.marketNews();
+  }
+
+  // endpoint for getting US market holidays using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('market-holiday')
+  async marketHoliday() {
+    return this.finnHubService.marketHoliday();
+  }
+
+  // endpoint for getting US market status using Finnhub API
+  @UseGuards(AuthGuard)
+  @Get('market-status')
+  async marketStatus() {
+    return this.finnHubService.marketStatus({ exchange: 'US' });
+  }
+
   // endpoint for getting the price of a stock using Finnhub API
   @UseGuards(AuthGuard)
   @Get('price')

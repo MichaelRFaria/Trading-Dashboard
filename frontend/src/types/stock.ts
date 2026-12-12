@@ -289,6 +289,54 @@ export type StockUsptoPatentDataItem = {
   url: string;
 };
 
+export type StockIpoCalendarItem = {
+  date: string;
+  exchange: string;
+  name: string;
+  numberOfShares: number;
+  price: string;
+  status: string;
+  symbol: string;
+  totalSharesValue: number;
+};
+
+export type StockIpoCalendarResponse = { data: StockIpoCalendarItem[] };
+
+export type StockMarketNewsItem = {
+  category: string;
+  datetime: number;
+  headline: string;
+  id: number;
+  image: string;
+  related: string;
+  source: string;
+  summary: string;
+  url: string;
+};
+
+export type StockMarketNewsResponse = { data: StockMarketNewsItem[] };
+
+export type StockMarketHolidayItem = {
+  eventName: string;
+  atDate: string;
+  tradingHour: string;
+};
+
+export type StockMarketHolidayResponse = {
+  data: StockMarketHolidayItem[];
+  exchange: string;
+  timezone: string;
+};
+
+export type StockMarketStatusResponse = {
+  exchange: string;
+  holiday: string | null;
+  isOpen: boolean;
+  session: string;
+  timezone: string;
+  t: number;
+};
+
 export type StockSymbolLookupResponseFailure = {
   message: string;
   error: string;

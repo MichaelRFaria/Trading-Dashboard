@@ -12,7 +12,11 @@ import {
   StockFinancialsReportedLookupResponse,
   StockInsiderSentimentLookupResponse,
   StockInsiderTransactionsLookupResponse,
+  StockIpoCalendarResponse,
   StockLobbyingLookupResponse,
+  StockMarketNewsResponse,
+  StockMarketHolidayResponse,
+  StockMarketStatusResponse,
   StockSymbolLookupRequest,
   StockSymbolLookupResponse,
   StockUsaSpendingLookupResponse,
@@ -351,6 +355,31 @@ export async function finnhubStockUsptoPatent(
 
   return await fetchUrl<StockUsptoPatentLookupResponse>(
     `/finnhub/stock-uspto-patent?${params.toString()}`,
+    'GET',
+  );
+}
+
+export async function finnhubIpoCalendar(): Promise<StockIpoCalendarResponse | null> {
+  return await fetchUrl<StockIpoCalendarResponse>(
+    '/finnhub/ipo-calendar',
+    'GET',
+  );
+}
+
+export async function finnhubMarketNews(): Promise<StockMarketNewsResponse | null> {
+  return await fetchUrl<StockMarketNewsResponse>('/finnhub/market-news', 'GET');
+}
+
+export async function finnhubMarketHoliday(): Promise<StockMarketHolidayResponse | null> {
+  return await fetchUrl<StockMarketHolidayResponse>(
+    '/finnhub/market-holiday',
+    'GET',
+  );
+}
+
+export async function finnhubMarketStatus(): Promise<StockMarketStatusResponse | null> {
+  return await fetchUrl<StockMarketStatusResponse>(
+    '/finnhub/market-status',
     'GET',
   );
 }

@@ -108,18 +108,6 @@ export class FinnhubCompanyPeersResponseType {
   data: string[];
 }
 
-export class FinnhubCompanyNewsArrayItemType {
-  category: string;
-  datetime: number;
-  headline: string;
-  id: number;
-  image: string;
-  related: string;
-  source: string;
-  summary: string;
-  url: string;
-}
-
 export class FinnhubStockLobbyingArrayItemType {
   symbol: string;
   name: string;
@@ -173,4 +161,33 @@ export class FinnhubUsptoPatentArrayItemType {
   publicationDate: string;
   type: string;
   url: string;
+}
+
+export class FinnhubIpoCalendarAPIArrayItemType {
+  date: string;
+  exchange: string;
+  name: string;
+  numberOfShares: number;
+  price: string;
+  status: string;
+  symbol: string;
+  totalSharesValue: number;
+}
+
+export class FinnhubCompanyNewsArrayItemType {
+  category: string;
+  datetime: number;
+  headline: string;
+  id: number;
+  image: string;
+  related: string;
+  source: string;
+  summary: string;
+  url: string;
+}
+
+export class FinnhubMarketHolidayArrayItemType {
+  eventName: string;
+  atDate: string;
+  tradingHour: string;
 }
