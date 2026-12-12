@@ -88,6 +88,13 @@ export default function Sidebar({
           >
             History
           </button>
+          <button
+            className={navButtonClass('news')}
+            aria-current={activeSection === 'news' ? 'page' : undefined}
+            onClick={() => setActiveSectionAction('news')}
+          >
+            News
+          </button>
         </div>
       </div>
       <div className="border-t border-white/10 pt-5">

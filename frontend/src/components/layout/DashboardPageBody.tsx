@@ -29,6 +29,7 @@ import Settings from '@/src/components/main_section/Settings';
 import { AccountsListItem } from '@/src/types/account';
 import { HoldingsDataItem, HoldingsPricesData } from '@/src/types/holding';
 import Search from '@/src/components/main_section/Search';
+import News from '@/src/components/main_section/News';
 
 // function to map finnhub price lookup failures to price values with 0
 function normalizePriceData(
@@ -197,6 +198,8 @@ export default function DashboardPageBody({
       );
     case 'history':
       return <History historyData={historyData} fetchHistory={fetchHistory} />;
+    case 'news':
+      return <News />;
     case 'settings':
       return <Settings />;
     default:
