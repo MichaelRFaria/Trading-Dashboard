@@ -109,3 +109,120 @@ trading-dashboard/
 ├── backend/           # NestJS backend
 └── docker-compose.yml # Docker container with PostgreSQL database
 ```
+
+## Getting Started
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- [Node.js](https://nodejs.org/)
+- [npm](https://www.npmjs.com/)
+- [Docker](https://www.docker.com/) and Docker Compose
+- [Git](https://git-scm.com/)
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/MichaelRFaria/Trading-Dashboard.git
+cd Trading-Dashboard
+```
+
+### 2. Environment Variables
+
+The backend requires environment variables to be configured.
+
+Create `.env` files using the respective `sample.env` files as templates:
+
+```bash
+cp backend/sample.env backend/.env
+cp sample.env .env
+```
+
+Populate the files with the required configuration, including database credentials, API keys and authentication secrets.
+
+### 3. Start the Database
+
+Start the PostgreSQL database using Docker Compose:
+
+```bash
+docker compose up -d
+```
+
+Check that the database container is running:
+
+```bash
+docker compose ps
+```
+
+### 4. Set Up the Backend
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Generate the Prisma Client:
+
+```bash
+npx prisma generate
+```
+
+Apply database migrations:
+
+```bash
+npx prisma migrate deploy
+```
+
+Start the development server:
+
+```bash
+npm run start:dev
+```
+
+The NestJS backend should now be running.
+
+### 5. Set Up the Frontend
+
+Open a separate terminal and navigate to the frontend directory:
+
+```bash
+cd frontend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the Next.js development server:
+
+```bash
+npm run dev
+```
+
+The frontend should now be accessible at `http://localhost:3000`.
+
+### Running the Application
+
+Once all three components are running:
+
+- **Frontend:** `http://localhost:3000`
+- **Backend:** The configured NestJS port (typically `http://localhost:3001`)
+- **Database:** PostgreSQL running inside Docker.
+
+To stop the database container:
+
+```bash
+docker compose down
+```
+
+To stop the application servers, press `Ctrl+C` in their respective terminals.
