@@ -39,6 +39,17 @@ function fmt(value: unknown): string {
   return String(value);
 }
 
+function formatDate(value: unknown): string {
+  if (typeof value !== 'string') return fmt(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  return match
+    ? `${match[3]}/${match[2]}/${match[1]}${value.slice(10)}`
+    : value;
+}
+
+const dateFields =
+  /^(date|ipo|transactionDate|filingDate|filedDate|acceptedDate|startDate|endDate)$/i;
+
 function metricLabel(value: string): string {
   return value
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
@@ -167,7 +178,11 @@ function DataTable({
                         key={key}
                         className="max-w-xs px-4 py-3 align-top text-slate-300"
                       >
-                        <Cell value={row[key]} />
+                        <Cell
+                          value={row[key]}
+                          date={dateFields.test(key)}
+                          year={key.toLowerCase() === 'year'}
+                        />
                       </td>
                     ))}
                   </tr>
@@ -202,7 +217,15 @@ function DataTable({
   );
 }
 
-function Cell({ value }: { value: unknown }) {
+function Cell({
+  value,
+  date = false,
+  year = false,
+}: {
+  value: unknown;
+  date?: boolean;
+  year?: boolean;
+}) {
   if (typeof value === 'string' && /^https?:\/\//.test(value))
     return (
       <a
@@ -215,8 +238,11 @@ function Cell({ value }: { value: unknown }) {
       </a>
     );
   return (
-    <span className="line-clamp-3 wrap-break-word" title={fmt(value)}>
-      {fmt(value)}
+    <span
+      className="line-clamp-3 wrap-break-word"
+      title={date ? formatDate(value) : year ? String(value) : fmt(value)}
+    >
+      {date ? formatDate(value) : year ? String(value) : fmt(value)}
     </span>
   );
 }
@@ -226,11 +252,13 @@ function ChartPanel({
   subtitle,
   data,
   lines,
+  tickFormatter,
 }: {
   title: string;
   subtitle: string;
   data: Record<string, string | number>[];
   lines: { key: string; label: string; color: string }[];
+  tickFormatter?: (value: string | number) => string;
 }) {
   return (
     <Panel title={title} subtitle={subtitle}>
@@ -244,6 +272,7 @@ function ChartPanel({
               <CartesianGrid stroke="#1e293b" vertical={false} />
               <XAxis
                 dataKey="period"
+                tickFormatter={tickFormatter}
                 tick={{ fill: '#94a3b8', fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
@@ -323,7 +352,7 @@ export default function SearchResults({
     .sort((a, b) => a.year - b.year || a.month - b.month)
     .slice(-36)
     .map((item) => ({
-      period: `${item.year}-${String(item.month).padStart(2, '0')}`,
+      period: `${String(item.month).padStart(2, '0')}/${item.year}`,
       mspr: item.mspr.toFixed(2),
     }));
   const activityRows =
@@ -343,9 +372,9 @@ export default function SearchResults({
     year: record.year,
     quarter: `Q${record.quarter}`,
     form: record.form,
-    startDate: record.startDate,
-    endDate: record.endDate,
-    filedDate: record.filedDate,
+    startDate: formatDate(record.startDate),
+    endDate: formatDate(record.endDate),
+    filedDate: formatDate(record.filedDate),
     balanceSheet: Object.keys(record.report.bs ?? {}).length,
     incomeStatement: Object.keys(record.report.ic ?? {}).length,
     cashFlow: Object.keys(record.report.cf ?? {}).length,
@@ -415,7 +444,7 @@ export default function SearchResults({
               label="Shares outstanding"
               value={fmt(profile?.shareOutstanding)}
             />
-            <Stat label="IPO date" value={fmt(profile?.ipo)} />
+            <Stat label="IPO date" value={formatDate(profile?.ipo)} />
             <Stat label="Symbol type" value={fmt(r.stockInfo?.type)} />
           </div>
         </div>
@@ -448,6 +477,7 @@ export default function SearchResults({
               title="EPS Surprises"
               subtitle="Last four reported quarters · reported versus estimated EPS"
               data={surpriseChart}
+              tickFormatter={(value) => formatDate(value)}
               lines={[
                 { key: 'actual', label: 'Actual EPS', color: '#34d399' },
                 { key: 'estimate', label: 'Estimate', color: '#fbbf24' },
@@ -459,7 +489,7 @@ export default function SearchResults({
               title="Analyst Recommendations"
               subtitle={
                 analyst
-                  ? `As of ${analyst.period}`
+                  ? `As of ${formatDate(analyst.period)}`
                   : 'No recommendation data returned'
               }
             >
