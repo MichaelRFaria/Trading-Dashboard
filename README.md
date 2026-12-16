@@ -121,6 +121,9 @@ Make sure you have the following installed:
 - [Docker](https://www.docker.com/) and Docker Compose
 - [Git](https://git-scm.com/)
 
+Make sure you also have the following:
+- a Finnhub API key - [free here](https://finnhub.io/dashboard).
+
 ### 1. Clone the Repository
 
 ```bash
@@ -216,7 +219,7 @@ The frontend should now be accessible at `http://localhost:3000`.
 Once all three components are running:
 
 - **Frontend:** `http://localhost:3000`
-- **Backend:** The configured NestJS port (typically `http://localhost:3001`)
+- **Backend:** `http://localhost:3001`
 - **Database:** PostgreSQL running inside Docker.
 
 To stop the database container:
