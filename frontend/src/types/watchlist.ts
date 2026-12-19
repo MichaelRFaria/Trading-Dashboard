@@ -1,7 +1,7 @@
 import {
   FinnhubPriceLookupResponse,
   FinnhubPriceLookupResponseSuccess,
-} from '@/src/types/stock';
+} from '@/src/types/finnhub';
 
 export type WatchlistRequest = {
   stock_symbol: string;

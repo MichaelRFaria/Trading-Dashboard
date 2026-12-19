@@ -13,7 +13,7 @@ import type {
   StockMarketHolidayResponse,
   StockMarketNewsItem,
   StockMarketStatusResponse,
-} from '@/src/types/stock';
+} from '@/src/types/finnhub';
 
 const panel =
   'rounded-2xl border border-white/10 bg-slate-900/70 shadow-xl shadow-black/20';

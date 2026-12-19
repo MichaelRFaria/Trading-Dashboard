@@ -1,4 +1,4 @@
-import { GainsResponse, HoldingValue } from '@/src/types/stock';
+import { GainsResponse, HoldingValue } from '@/src/types/finnhub';
 import { parseNumberToDollars } from '@/src/helper/format';
 import MetricStat from '@/src/components/portfolio/MetricStat';
 import { AccountsListItem } from '@/src/types/account';

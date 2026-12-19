@@ -14,14 +14,14 @@ import {
   StockInsiderTransactionsLookupResponse,
   StockIpoCalendarResponse,
   StockLobbyingLookupResponse,
-  StockMarketNewsResponse,
   StockMarketHolidayResponse,
+  StockMarketNewsResponse,
   StockMarketStatusResponse,
   StockSymbolLookupRequest,
   StockSymbolLookupResponse,
   StockUsaSpendingLookupResponse,
   StockUsptoPatentLookupResponse,
-} from '@/src/types/stock';
+} from '@/src/types/finnhub';
 import {
   AuthenticatedUserResponse,
   LoginRequest,
@@ -49,6 +49,10 @@ import {
   BalanceUpdateResponse,
 } from '@/src/types/account';
 import { HoldingsPricesResponse } from '@/src/types/holding';
+import {
+  TwelvedataStockSymbolLookupRequest,
+  TwelvedataStockSymbolLookupResponse,
+} from '@/src/types/twelvedata';
 
 export async function getCurrentUser(): Promise<AuthenticatedUserResponse | null> {
   return await fetchUrl('/users/me', 'GET');
@@ -380,6 +384,20 @@ export async function finnhubMarketHoliday(): Promise<StockMarketHolidayResponse
 export async function finnhubMarketStatus(): Promise<StockMarketStatusResponse | null> {
   return await fetchUrl<StockMarketStatusResponse>(
     '/finnhub/market-status',
+    'GET',
+  );
+}
+
+export async function twelvedataTimeSeries(
+  data: TwelvedataStockSymbolLookupRequest,
+): Promise<TwelvedataStockSymbolLookupResponse | null> {
+  const params = new URLSearchParams({
+    stock_symbol: data.stock_symbol,
+    interval: data.interval,
+  });
+
+  return await fetchUrl<TwelvedataStockSymbolLookupResponse>(
+    `/twelvedata/time-series?${params.toString()}`,
     'GET',
   );
 }

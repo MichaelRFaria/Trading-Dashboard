@@ -16,6 +16,7 @@ import {
   finnhubStockSymbolLookup,
   finnhubStockUsaSpending,
   finnhubStockUsptoPatent,
+  twelvedataTimeSeries,
 } from '@/src/helper/api';
 import type {
   StockAnalystLookupResponseSuccess,
@@ -34,7 +35,7 @@ import type {
   StockSymbolLookupResponseSuccess,
   StockUsaSpendingLookupResponseSuccess,
   StockUsptoPatentLookupResponseSuccess,
-} from '@/src/types/stock';
+} from '@/src/types/finnhub';
 import React, { useState } from 'react';
 import { useNotification } from '@/src/components/common/NotificationProvider';
 import FormInput from '@/src/components/common/FormInput';
@@ -121,6 +122,14 @@ export default function FinnhubLookupForm() {
             : `${unavailableCount} data sources could not be reached.`,
         );
       }
+
+      //temp
+      const testResponse = await twelvedataTimeSeries({
+        stock_symbol: request.stock_symbol,
+        interval: '1day',
+      });
+
+      console.log(testResponse);
     } catch (error) {
       console.error('Error when fetching Finnhub data', error);
       showNotification(

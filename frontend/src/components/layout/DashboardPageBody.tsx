@@ -11,7 +11,7 @@ import {
   FinnhubPriceLookupResponse,
   FinnhubPriceLookupResponseSuccess,
   GainsResponse,
-} from '@/src/types/stock';
+} from '@/src/types/finnhub';
 import {
   getAccounts,
   getCurrentUser,

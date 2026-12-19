@@ -1,7 +1,7 @@
 'use client';
 
 import Metrics from '@/src/components/portfolio/Metrics';
-import { GainsResponse } from '@/src/types/stock';
+import { GainsResponse } from '@/src/types/finnhub';
 import { AccountsListItem } from '@/src/types/account';
 import { HoldingsDataItem, HoldingsPricesData } from '@/src/types/holding';
 
