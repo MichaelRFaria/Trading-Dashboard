@@ -16,7 +16,6 @@ import {
   finnhubStockSymbolLookup,
   finnhubStockUsaSpending,
   finnhubStockUsptoPatent,
-  twelvedataTimeSeries,
 } from '@/src/helper/api';
 import type {
   StockAnalystLookupResponseSuccess,
@@ -122,14 +121,6 @@ export default function FinnhubLookupForm() {
             : `${unavailableCount} data sources could not be reached.`,
         );
       }
-
-      //temp
-      const testResponse = await twelvedataTimeSeries({
-        stock_symbol: request.stock_symbol,
-        interval: '1day',
-      });
-
-      console.log(testResponse);
     } catch (error) {
       console.error('Error when fetching Finnhub data', error);
       showNotification(

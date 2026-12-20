@@ -1,8 +1,13 @@
 'use client';
 
 import type { FinnhubResults } from '@/src/components/search/FinnhubLookupForm';
+import { twelvedataTimeSeries } from '@/src/helper/api';
+import type {
+  TwelvedataStockSymbolLookupResponse,
+  TwelvedataStockSymbolLookupRequest,
+} from '@/src/types/twelvedata';
 import Image from 'next/image';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CartesianGrid,
   Line,
@@ -24,6 +29,41 @@ const tabs = [
   ['government', 'Government & patents'],
 ] as const;
 type Tab = (typeof tabs)[number][0];
+type TimeSeriesInterval = TwelvedataStockSymbolLookupRequest['interval'];
+const timeSeriesIntervals: { value: TimeSeriesInterval; label: string }[] = [
+  { value: '1min', label: '1 minute' },
+  { value: '1h', label: '1 hour' },
+  { value: '1day', label: '1 day' },
+  { value: '1week', label: '1 week' },
+  { value: '1month', label: '1 month' },
+];
+const chartRanges = [
+  { value: '1D', label: '1D', days: 1 },
+  { value: '1W', label: '1W', days: 7 },
+  { value: '1M', label: '1M', months: 1 },
+  { value: '3M', label: '3M', months: 3 },
+  { value: '1Y', label: '1Y', months: 12 },
+  { value: '5Y', label: '5Y', months: 60 },
+  { value: 'MAX', label: 'Max' },
+] as const;
+type ChartRange = (typeof chartRanges)[number]['value'];
+
+function shiftDate(date: Date, range: ChartRange, direction: -1 | 1): Date {
+  const shifted = new Date(date);
+  const selected = chartRanges.find((item) => item.value === range);
+  if (selected && 'days' in selected)
+    shifted.setUTCDate(shifted.getUTCDate() + selected.days * direction);
+  else if (selected && 'months' in selected) {
+    const day = shifted.getUTCDate();
+    shifted.setUTCDate(1);
+    shifted.setUTCMonth(shifted.getUTCMonth() + selected.months * direction);
+    const lastDay = new Date(
+      Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth() + 1, 0),
+    ).getUTCDate();
+    shifted.setUTCDate(Math.min(day, lastDay));
+  }
+  return shifted;
+}
 
 function fmt(value: unknown): string {
   if (value === null || value === undefined || value === '') return '—';
@@ -331,6 +371,79 @@ export default function SearchResults({
     r.stockInfo?.stock_symbol ||
     r.analystRecommendations?.symbol ||
     'Company';
+  const [timeSeriesInterval, setTimeSeriesInterval] =
+    useState<TimeSeriesInterval>('1day');
+  const [timeSeries, setTimeSeries] =
+    useState<TwelvedataStockSymbolLookupResponse | null>(null);
+  const [timeSeriesLoading, setTimeSeriesLoading] = useState(false);
+  const [timeSeriesError, setTimeSeriesError] = useState(false);
+  const [chartRange, setChartRange] = useState<ChartRange>('1Y');
+  const [chartEnd, setChartEnd] = useState<Date | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setTimeSeriesLoading(true);
+    setTimeSeriesError(false);
+    twelvedataTimeSeries({
+      stock_symbol: ticker,
+      interval: timeSeriesInterval,
+    })
+      .then((response) => {
+        if (!active) return;
+        setTimeSeries(response);
+        setTimeSeriesError(!response || response.status !== 'ok');
+      })
+      .catch(() => {
+        if (!active) return;
+        setTimeSeries(null);
+        setTimeSeriesError(true);
+      })
+      .finally(() => {
+        if (active) setTimeSeriesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [ticker, timeSeriesInterval]);
+
+  const priceChart = [...(timeSeries?.values ?? [])]
+    .sort((a, b) => a.datetime.localeCompare(b.datetime))
+    .map((item) => ({
+      period: item.datetime,
+      close: Number(item.close),
+    }))
+    .filter((item) => Number.isFinite(item.close));
+  useEffect(() => {
+    const latest = [...(timeSeries?.values ?? [])]
+      .sort((a, b) => a.datetime.localeCompare(b.datetime))
+      .at(-1);
+    if (latest) setChartEnd(new Date(latest.datetime.replace(' ', 'T') + 'Z'));
+  }, [timeSeries]);
+
+  const latestPriceDate = priceChart.length
+    ? new Date(priceChart[priceChart.length - 1].period.replace(' ', 'T') + 'Z')
+    : null;
+  const effectiveChartEnd = chartEnd ?? latestPriceDate;
+  const selectedRange = chartRanges.find((range) => range.value === chartRange);
+  const chartStart =
+    effectiveChartEnd && selectedRange && chartRange !== 'MAX'
+      ? shiftDate(effectiveChartEnd, chartRange, -1)
+      : null;
+  const visiblePriceChart =
+    chartRange === 'MAX' || !chartStart || !effectiveChartEnd
+      ? priceChart
+      : priceChart.filter((point) => {
+          const timestamp = Date.parse(point.period.replace(' ', 'T') + 'Z');
+          return (
+            timestamp >= chartStart.getTime() &&
+            timestamp <= effectiveChartEnd.getTime()
+          );
+        });
+  const canMoveForward =
+    chartRange !== 'MAX' &&
+    !!effectiveChartEnd &&
+    !!latestPriceDate &&
+    effectiveChartEnd.getTime() < latestPriceDate.getTime();
   const earnings = r.earnings?.data ?? [];
   const surprises = r.earningsSurprises?.data ?? [];
   const analyst = r.analystRecommendations;
@@ -462,6 +575,155 @@ export default function SearchResults({
       </nav>
       {tab === 'overview' && (
         <div className="space-y-5">
+          <Panel
+            title={`${ticker} Historical Price`}
+            subtitle={
+              timeSeries?.meta
+                ? `${timeSeries.meta.exchange} · ${timeSeries.meta.currency} · ${timeSeries.values.length.toLocaleString()} observations`
+                : 'Closing price from Twelve Data'
+            }
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 px-4 py-3">
+              <label className="flex items-center gap-2 text-sm text-slate-400">
+                Interval
+                <select
+                  value={timeSeriesInterval}
+                  onChange={(event) =>
+                    setTimeSeriesInterval(
+                      event.target.value as TimeSeriesInterval,
+                    )
+                  }
+                  className="rounded-lg border border-white/10 bg-slate-950 px-3 py-2 text-sm text-slate-200 outline-none focus:border-sky-400/60"
+                >
+                  {timeSeriesIntervals.map((interval) => (
+                    <option key={interval.value} value={interval.value}>
+                      {interval.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {timeSeriesLoading && (
+                <span className="text-xs text-sky-300">
+                  Loading price history…
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 px-4 py-3">
+              <div
+                className="flex flex-wrap gap-1.5"
+                aria-label="Visible date range"
+              >
+                {chartRanges.map((range) => (
+                  <button
+                    key={range.value}
+                    onClick={() => {
+                      setChartRange(range.value);
+                      if (latestPriceDate) setChartEnd(latestPriceDate);
+                    }}
+                    aria-pressed={chartRange === range.value}
+                    className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${chartRange === range.value ? 'bg-sky-500 text-slate-950' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
+                  >
+                    {range.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  disabled={chartRange === 'MAX' || !effectiveChartEnd}
+                  onClick={() =>
+                    effectiveChartEnd &&
+                    setChartEnd(shiftDate(effectiveChartEnd, chartRange, -1))
+                  }
+                  className="rounded-md border border-white/10 px-3 py-1.5 text-xs text-slate-300 hover:bg-white/5 disabled:opacity-40"
+                  aria-label="Show earlier dates"
+                >
+                  ← Earlier
+                </button>
+                <button
+                  disabled={!canMoveForward}
+                  onClick={() => {
+                    if (!effectiveChartEnd || !latestPriceDate) return;
+                    const next = shiftDate(effectiveChartEnd, chartRange, 1);
+                    setChartEnd(
+                      next > latestPriceDate ? latestPriceDate : next,
+                    );
+                  }}
+                  className="rounded-md border border-white/10 px-3 py-1.5 text-xs text-slate-300 hover:bg-white/5 disabled:opacity-40"
+                  aria-label="Show later dates"
+                >
+                  Later →
+                </button>
+              </div>
+            </div>
+            {visiblePriceChart.length ? (
+              <>
+                <div className="h-72 p-3 sm:h-80 sm:p-5">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart
+                      data={visiblePriceChart}
+                      margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+                    >
+                      <CartesianGrid stroke="#1e293b" vertical={false} />
+                      <XAxis
+                        dataKey="period"
+                        tick={{ fill: '#94a3b8', fontSize: 11 }}
+                        axisLine={false}
+                        tickLine={false}
+                        minTickGap={24}
+                      />
+                      <YAxis
+                        domain={['auto', 'auto']}
+                        tick={{ fill: '#64748b', fontSize: 11 }}
+                        axisLine={false}
+                        tickLine={false}
+                        width={55}
+                      />
+                      <Tooltip
+                        labelFormatter={(label) => String(label)}
+                        formatter={(value) => [
+                          Number(value).toLocaleString(undefined, {
+                            maximumFractionDigits: 2,
+                          }),
+                          `Close (${timeSeries?.meta.currency ?? 'price'})`,
+                        ]}
+                        contentStyle={{
+                          background: '#020617',
+                          border: '1px solid #334155',
+                          borderRadius: 12,
+                          color: '#e2e8f0',
+                        }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="close"
+                        name="Close"
+                        stroke="#38bdf8"
+                        strokeWidth={2.5}
+                        dot={false}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+                <p className="px-5 pb-4 text-xs text-slate-500">
+                  Showing {visiblePriceChart.length.toLocaleString()} of{' '}
+                  {priceChart.length.toLocaleString()} observations
+                  {chartRange !== 'MAX' && chartStart && effectiveChartEnd
+                    ? ` · ${chartStart.toLocaleDateString()} – ${effectiveChartEnd.toLocaleDateString()}`
+                    : ''}
+                </p>
+              </>
+            ) : (
+              <p className="p-6 text-sm text-slate-500">
+                {timeSeriesLoading
+                  ? 'Loading price history…'
+                  : timeSeriesError
+                    ? 'Price history could not be loaded for this interval.'
+                    : priceChart.length
+                      ? 'No observations in this date window. Move later to view available data.'
+                      : 'No price history available.'}
+              </p>
+            )}
+          </Panel>
           <div className="grid gap-5 xl:grid-cols-2">
             <ChartPanel
               title="Quarterly EPS"
