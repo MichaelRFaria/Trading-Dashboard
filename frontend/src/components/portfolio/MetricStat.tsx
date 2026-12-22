@@ -1,6 +1,7 @@
-import { parseNumberToDollars } from '@/src/helper/format';
+import { formatCurrency } from '@/src/helper/currency';
 import { MetricFormat } from '@/src/types/misc';
 import { calculatePortfolioReturnPercentage } from '@/src/helper/helper';
+import useDisplayCurrency from '@/src/hooks/useDisplayCurrency';
 
 export default function MetricStat({
   text,
@@ -13,6 +14,8 @@ export default function MetricStat({
   format: MetricFormat;
   portfolioValue?: number;
 }) {
+  const currency = useDisplayCurrency();
+
   switch (format) {
     case 'text':
       return (
@@ -28,7 +31,7 @@ export default function MetricStat({
         <tr>
           <td className="px-1 py-3 text-slate-400">{text}</td>
           <td className="px-1 py-3 text-right font-semibold tabular-nums text-slate-100">
-            {parseNumberToDollars(stat as number)}
+            {formatCurrency(stat as number, currency)}
           </td>
         </tr>
       );
@@ -48,7 +51,7 @@ export default function MetricStat({
             }`}
           >
             {positive ? '+' : '-'}
-            {parseNumberToDollars(Math.abs(gain))}
+            {formatCurrency(Math.abs(gain), currency)}
 
             {format === 'gainWithPercentage' &&
               portfolioValue !== undefined && (

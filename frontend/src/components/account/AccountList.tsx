@@ -1,10 +1,13 @@
 import { AccountsListItem } from '@/src/types/account';
+import { formatCurrency } from '@/src/helper/currency';
+import useDisplayCurrency from '@/src/hooks/useDisplayCurrency';
 
 export default function AccountList({
   accountsData,
 }: {
   accountsData: AccountsListItem[];
 }) {
+  const currency = useDisplayCurrency();
   if (accountsData.length <= 0) {
     console.error(
       'something went wrong, the user has no accounts, or no accounts were fetched',
@@ -37,7 +40,7 @@ export default function AccountList({
                   Account {item.id}
                 </td>
                 <td className="px-5 py-3 text-right tabular-nums">
-                  ${Number(item.balance).toFixed(2)}
+                  {formatCurrency(Number(item.balance), currency)}
                 </td>
                 <td className="px-5 py-3 text-right">
                   <span

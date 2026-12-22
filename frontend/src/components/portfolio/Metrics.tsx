@@ -1,8 +1,9 @@
 import { GainsResponse, HoldingValue } from '@/src/types/finnhub';
-import { parseNumberToDollars } from '@/src/helper/format';
+import { formatCurrency } from '@/src/helper/currency';
 import MetricStat from '@/src/components/portfolio/MetricStat';
 import { AccountsListItem } from '@/src/types/account';
 import { HoldingsDataItem, HoldingsPricesData } from '@/src/types/holding';
+import useDisplayCurrency from '@/src/hooks/useDisplayCurrency';
 
 export default function Metrics({
   holdingsData,
@@ -15,6 +16,8 @@ export default function Metrics({
   gains: GainsResponse;
   accountsData: AccountsListItem[];
 }) {
+  const currency = useDisplayCurrency();
+
   if (holdingsData.length === 0) {
     return (
       <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6 text-sm text-slate-400 shadow-xl shadow-black/20">
@@ -110,7 +113,7 @@ export default function Metrics({
             />
             <MetricStat
               text="Largest position"
-              stat={`${parseNumberToDollars(largestPosition.value)} of ${largestPosition.stock_symbol}`}
+              stat={`${formatCurrency(largestPosition.value, currency)} of ${largestPosition.stock_symbol}`}
               format="text"
             />
             <MetricStat

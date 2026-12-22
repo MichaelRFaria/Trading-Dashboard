@@ -2,6 +2,10 @@
 
 import type { FinnhubResults } from '@/src/components/search/FinnhubLookupForm';
 import { twelvedataTimeSeries } from '@/src/helper/api';
+import { convertCurrencyAmount } from '@/src/helper/helper';
+import type { DisplayCurrency } from '@/src/helper/helper';
+import { formatCurrency } from '@/src/helper/currency';
+import useDisplayCurrency from '@/src/hooks/useDisplayCurrency';
 import type {
   TwelvedataStockSymbolLookupResponse,
   TwelvedataStockSymbolLookupRequest,
@@ -79,6 +83,37 @@ function fmt(value: unknown): string {
   return String(value);
 }
 
+function formatSourceCurrency(
+  value: number,
+  sourceCurrency: string | undefined,
+  displayCurrency: DisplayCurrency,
+): string {
+  if (!Number.isFinite(value)) return fmt(value);
+  const supportedCurrencies = ['USD', 'GBP', 'EUR'];
+  if (
+    !sourceCurrency ||
+    !supportedCurrencies.includes(sourceCurrency.toUpperCase())
+  ) {
+    return `${fmt(value)}${sourceCurrency ? ` ${sourceCurrency}` : ''}`;
+  }
+
+  return formatCurrency(
+    convertCurrencyAmount(value, sourceCurrency, displayCurrency),
+    displayCurrency,
+  );
+}
+
+function formatChartCurrency(
+  value: number,
+  sourceCurrency: string | undefined,
+  displayCurrency: DisplayCurrency,
+): string {
+  return sourceCurrency &&
+    ['USD', 'GBP', 'EUR'].includes(sourceCurrency.toUpperCase())
+    ? formatCurrency(value, displayCurrency)
+    : `${fmt(value)}${sourceCurrency ? ` ${sourceCurrency}` : ''}`;
+}
+
 function formatDate(value: unknown): string {
   if (typeof value !== 'string') return fmt(value);
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
@@ -95,6 +130,12 @@ function metricLabel(value: string): string {
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/[_-]+/g, ' ')
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function isMonetaryMetric(value: string): boolean {
+  return /(?:high|low|currentprice|eps|marketcapitalization|(?:dividend|revenue|freecashflow|bookvalue|cash|sales)pershare)/i.test(
+    value,
+  );
 }
 
 function Stat({
@@ -147,11 +188,17 @@ function DataTable({
   subtitle,
   rows,
   columns,
+  currencyFields,
+  sourceCurrency,
+  displayCurrency,
 }: {
   title: string;
   subtitle?: string;
   rows: Record<string, unknown>[];
   columns?: string[];
+  currencyFields?: string[];
+  sourceCurrency?: string;
+  displayCurrency?: DisplayCurrency;
 }) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
@@ -222,6 +269,16 @@ function DataTable({
                           value={row[key]}
                           date={dateFields.test(key)}
                           year={key.toLowerCase() === 'year'}
+                          currency={
+                            currencyFields?.includes(key) &&
+                            displayCurrency &&
+                            typeof row[key] === 'number'
+                              ? {
+                                  source: sourceCurrency,
+                                  target: displayCurrency,
+                                }
+                              : undefined
+                          }
                         />
                       </td>
                     ))}
@@ -261,10 +318,12 @@ function Cell({
   value,
   date = false,
   year = false,
+  currency,
 }: {
   value: unknown;
   date?: boolean;
   year?: boolean;
+  currency?: { source?: string; target: DisplayCurrency };
 }) {
   if (typeof value === 'string' && /^https?:\/\//.test(value))
     return (
@@ -280,9 +339,31 @@ function Cell({
   return (
     <span
       className="line-clamp-3 wrap-break-word"
-      title={date ? formatDate(value) : year ? String(value) : fmt(value)}
+      title={
+        date
+          ? formatDate(value)
+          : year
+            ? String(value)
+            : currency
+              ? formatSourceCurrency(
+                  value as number,
+                  currency.source,
+                  currency.target,
+                )
+              : fmt(value)
+      }
     >
-      {date ? formatDate(value) : year ? String(value) : fmt(value)}
+      {date
+        ? formatDate(value)
+        : year
+          ? String(value)
+          : currency
+            ? formatSourceCurrency(
+                value as number,
+                currency.source,
+                currency.target,
+              )
+            : fmt(value)}
     </span>
   );
 }
@@ -293,12 +374,14 @@ function ChartPanel({
   data,
   lines,
   tickFormatter,
+  valueFormatter,
 }: {
   title: string;
   subtitle: string;
   data: Record<string, string | number>[];
   lines: { key: string; label: string; color: string }[];
   tickFormatter?: (value: string | number) => string;
+  valueFormatter?: (value: number) => string;
 }) {
   return (
     <Panel title={title} subtitle={subtitle}>
@@ -318,12 +401,17 @@ function ChartPanel({
                 tickLine={false}
               />
               <YAxis
+                tickFormatter={valueFormatter}
                 tick={{ fill: '#64748b', fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
                 width={45}
               />
               <Tooltip
+                formatter={(value, name) => [
+                  valueFormatter ? valueFormatter(Number(value)) : value,
+                  String(name),
+                ]}
                 contentStyle={{
                   background: '#020617',
                   border: '1px solid #334155',
@@ -361,6 +449,7 @@ export default function SearchResults({
   results:
     FinnhubResults | { [K in keyof FinnhubResults]: FinnhubResults[K] | null };
 }) {
+  const displayCurrency = useDisplayCurrency();
   const [tab, setTab] = useState<Tab>('overview');
   const [activity, setActivity] = useState<'lobbying' | 'spending' | 'patents'>(
     'lobbying',
@@ -379,6 +468,10 @@ export default function SearchResults({
   const [timeSeriesError, setTimeSeriesError] = useState(false);
   const [chartRange, setChartRange] = useState<ChartRange>('1Y');
   const [chartEnd, setChartEnd] = useState<Date | null>(null);
+
+  // useEffect(() => {
+  //   console.log(r.companyProfile);
+  // }, []);
 
   useEffect(() => {
     let active = true;
@@ -410,9 +503,26 @@ export default function SearchResults({
     .sort((a, b) => a.datetime.localeCompare(b.datetime))
     .map((item) => ({
       period: item.datetime,
-      close: Number(item.close),
+      close: convertCurrencyAmount(
+        Number(item.close),
+        timeSeries?.meta.currency,
+        displayCurrency,
+      ),
     }))
     .filter((item) => Number.isFinite(item.close));
+  const priceChartCurrency = timeSeries?.meta.currency;
+  const priceChartDisplayCurrency =
+    priceChartCurrency &&
+    ['USD', 'GBP', 'EUR'].includes(priceChartCurrency.toUpperCase())
+      ? displayCurrency
+      : priceChartCurrency;
+  const priceChartCurrencyLabel =
+    priceChartCurrency &&
+    ['USD', 'GBP', 'EUR'].includes(priceChartCurrency.toUpperCase())
+      ? priceChartCurrency.toUpperCase() === displayCurrency
+        ? displayCurrency
+        : `${priceChartCurrency} → ${displayCurrency}`
+      : priceChartCurrency;
   useEffect(() => {
     const latest = [...(timeSeries?.values ?? [])]
       .sort((a, b) => a.datetime.localeCompare(b.datetime))
@@ -548,7 +658,11 @@ export default function SearchResults({
               label="Market cap"
               value={
                 profile?.marketCapitalization
-                  ? `${fmt(profile.marketCapitalization)} ${profile.currency || ''}`
+                  ? formatSourceCurrency(
+                      profile.marketCapitalization,
+                      profile.currency,
+                      displayCurrency,
+                    )
                   : '—'
               }
               hint="Finnhub reported"
@@ -579,7 +693,7 @@ export default function SearchResults({
             title={`${ticker} Historical Price`}
             subtitle={
               timeSeries?.meta
-                ? `${timeSeries.meta.exchange} · ${timeSeries.meta.currency} · ${timeSeries.values.length.toLocaleString()} observations`
+                ? `${timeSeries.meta.exchange} · ${priceChartCurrencyLabel} · ${timeSeries.values.length.toLocaleString()} observations`
                 : 'Closing price from Twelve Data'
             }
           >
@@ -673,6 +787,13 @@ export default function SearchResults({
                       />
                       <YAxis
                         domain={['auto', 'auto']}
+                        tickFormatter={(value) =>
+                          formatChartCurrency(
+                            Number(value),
+                            timeSeries?.meta.currency,
+                            displayCurrency,
+                          )
+                        }
                         tick={{ fill: '#64748b', fontSize: 11 }}
                         axisLine={false}
                         tickLine={false}
@@ -681,10 +802,12 @@ export default function SearchResults({
                       <Tooltip
                         labelFormatter={(label) => String(label)}
                         formatter={(value) => [
-                          Number(value).toLocaleString(undefined, {
-                            maximumFractionDigits: 2,
-                          }),
-                          `Close (${timeSeries?.meta.currency ?? 'price'})`,
+                          formatChartCurrency(
+                            Number(value),
+                            timeSeries?.meta.currency,
+                            displayCurrency,
+                          ),
+                          `Close (${priceChartDisplayCurrency ?? 'price'})`,
                         ]}
                         contentStyle={{
                           background: '#020617',
@@ -729,6 +852,9 @@ export default function SearchResults({
               title="Quarterly EPS"
               subtitle="Reported earnings compared with analyst estimates"
               data={earningsChart}
+              valueFormatter={(value) =>
+                formatSourceCurrency(value, profile?.currency, displayCurrency)
+              }
               lines={[
                 { key: 'actual', label: 'Actual EPS', color: '#38bdf8' },
                 { key: 'estimate', label: 'Estimate', color: '#818cf8' },
@@ -740,6 +866,9 @@ export default function SearchResults({
               subtitle="Last four reported quarters · reported versus estimated EPS"
               data={surpriseChart}
               tickFormatter={(value) => formatDate(value)}
+              valueFormatter={(value) =>
+                formatSourceCurrency(value, profile?.currency, displayCurrency)
+              }
               lines={[
                 { key: 'actual', label: 'Actual EPS', color: '#34d399' },
                 { key: 'estimate', label: 'Estimate', color: '#fbbf24' },
@@ -808,6 +937,14 @@ export default function SearchResults({
               revenueActual: item.revenueActual,
               revenueEstimate: item.revenueEstimate,
             }))}
+            currencyFields={[
+              'epsActual',
+              'epsEstimate',
+              'revenueActual',
+              'revenueEstimate',
+            ]}
+            sourceCurrency={profile?.currency}
+            displayCurrency={displayCurrency}
           />
         </div>
       )}
@@ -839,6 +976,9 @@ export default function SearchResults({
               'change',
               'transactionPrice',
             ]}
+            currencyFields={['transactionPrice']}
+            sourceCurrency={profile?.currency}
+            displayCurrency={displayCurrency}
           />
         </div>
       )}
@@ -908,30 +1048,49 @@ export default function SearchResults({
                                 <tbody>
                                   {Object.entries(
                                     financialRows[index]?.report[section] ?? {},
-                                  ).map(([key, item]) => (
-                                    <tr
-                                      key={`${key}-${item.concept}`}
-                                      className="border-t border-white/5"
-                                    >
-                                      <td
-                                        className="px-2 py-1.5 text-slate-300"
-                                        title={`${item.concept} · ${item.unit}`}
+                                  ).map(([key, item]) => {
+                                    const unitCurrency =
+                                      /\b(USD|GBP|EUR)\b/i.exec(item.unit)?.[1];
+                                    const displayUnit = unitCurrency
+                                      ? item.unit.replace(
+                                          unitCurrency,
+                                          displayCurrency,
+                                        )
+                                      : item.unit;
+
+                                    return (
+                                      <tr
+                                        key={`${key}-${item.concept}`}
+                                        className="border-t border-white/5"
                                       >
-                                        <span className="block">
-                                          {metricLabel(item.label || key)}
-                                        </span>
-                                        {/*<span className="block break-all text-[10px] text-slate-500">
-                                          {item.concept}
-                                        </span>*/}
-                                      </td>
-                                      <td className="whitespace-nowrap px-2 py-1.5 text-right tabular-nums text-slate-200">
-                                        {fmt(item.value)}{' '}
-                                        <span className="text-slate-500">
-                                          {item.unit}
-                                        </span>
-                                      </td>
-                                    </tr>
-                                  ))}
+                                        <td
+                                          className="px-2 py-1.5 text-slate-300"
+                                          title={`${item.concept} · ${displayUnit}`}
+                                        >
+                                          <span className="block">
+                                            {metricLabel(item.label || key)}
+                                          </span>
+                                          {/*<span className="block break-all text-[10px] text-slate-500">
+                                            {item.concept}
+                                          </span>*/}
+                                        </td>
+                                        <td className="whitespace-nowrap px-2 py-1.5 text-right tabular-nums text-slate-200">
+                                          {unitCurrency
+                                            ? fmt(
+                                                convertCurrencyAmount(
+                                                  item.value,
+                                                  unitCurrency,
+                                                  displayCurrency,
+                                                ),
+                                              )
+                                            : fmt(item.value)}{' '}
+                                          <span className="text-slate-500">
+                                            {displayUnit}
+                                          </span>
+                                        </td>
+                                      </tr>
+                                    );
+                                  })}
                                 </tbody>
                               </table>
                             </div>
@@ -956,7 +1115,13 @@ export default function SearchResults({
                         {metricLabel(key)}
                       </p>
                       <p className="mt-1 text-sm font-medium text-slate-200">
-                        {fmt(value)}
+                        {typeof value === 'number' && isMonetaryMetric(key)
+                          ? formatSourceCurrency(
+                              value,
+                              profile?.currency,
+                              displayCurrency,
+                            )
+                          : fmt(value)}
                       </p>
                     </div>
                   ))}

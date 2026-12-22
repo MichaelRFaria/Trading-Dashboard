@@ -5,6 +5,9 @@ import {
   type TreemapNode,
 } from 'recharts';
 import { HoldingsDataItem, HoldingsPricesData } from '@/src/types/holding';
+import { formatCurrency } from '@/src/helper/currency';
+import useDisplayCurrency from '@/src/hooks/useDisplayCurrency';
+import type { DisplayCurrency } from '@/src/helper/helper';
 
 const COLORS = [
   '#0ea5e9',
@@ -16,7 +19,11 @@ const COLORS = [
   '#4f46e5',
 ];
 
-function renderRoundedTile(node: TreemapNode, totalValue: number) {
+function renderRoundedTile(
+  node: TreemapNode,
+  totalValue: number,
+  currency: DisplayCurrency,
+) {
   const fill =
     typeof node.fill === 'string'
       ? node.fill
@@ -26,7 +33,7 @@ function renderRoundedTile(node: TreemapNode, totalValue: number) {
     node.name.length > maxCharacters
       ? `${node.name.slice(0, Math.max(0, maxCharacters - 1))}...`
       : node.name;
-  const valueLabel = `$${node.value.toFixed(2)}`;
+  const valueLabel = formatCurrency(node.value, currency);
   const percentage = totalValue > 0 ? (node.value / totalValue) * 100 : 0;
   const percentageLabel = `(${percentage.toFixed(2)}%)`;
 
@@ -86,6 +93,8 @@ export default function StockTreemap({
   holdingsData: HoldingsDataItem[];
   priceData: HoldingsPricesData;
 }) {
+  const currency = useDisplayCurrency();
+
   const chartData = holdingsData.map((holding, index) => ({
     name: holding.stock_symbol,
     value: holding.quantity * (priceData[holding.stock_symbol]?.current ?? 0),
@@ -117,7 +126,7 @@ export default function StockTreemap({
               aspectRatio={16 / 9}
               fill="#0f172a"
               nodeGap={4}
-              content={(node) => renderRoundedTile(node, totalValue)}
+              content={(node) => renderRoundedTile(node, totalValue, currency)}
             >
               <Tooltip
                 contentStyle={{
@@ -142,7 +151,7 @@ export default function StockTreemap({
                         {holding.name ?? ''}
                       </p>
                       <p className="mt-1 text-sm tabular-nums text-sky-300">
-                        ${value.toFixed(2)}
+                        {formatCurrency(value, currency)}
                       </p>
                       <p className="text-xs tabular-nums text-slate-400">
                         {percentage.toFixed(2)}% of portfolio

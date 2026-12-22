@@ -1,3 +1,6 @@
+import { formatCurrency } from '@/src/helper/currency';
+import useDisplayCurrency from '@/src/hooks/useDisplayCurrency';
+
 export default function StockCard({
   symbol,
   currentPrice,
@@ -9,6 +12,8 @@ export default function StockCard({
   priceChange: number;
   percentageChange: string;
 }) {
+  const currency = useDisplayCurrency();
+
   return (
     <article className="grid grid-cols-2 gap-x-3 gap-y-4 rounded-2xl border border-white/10 bg-slate-900/70 p-5 text-slate-100 shadow-xl shadow-black/20 transition hover:border-sky-400/20">
       <p className="text-xl font-semibold tracking-tight">{symbol}</p>
@@ -17,7 +22,7 @@ export default function StockCard({
       <div>
         <p className="text-xs text-slate-500">Current price</p>
         <p className="mt-1 text-lg font-semibold tabular-nums">
-          ${currentPrice}
+          {formatCurrency(currentPrice, currency)}
         </p>
       </div>
       <div className="text-right">
@@ -27,7 +32,8 @@ export default function StockCard({
             priceChange >= 0 ? 'text-emerald-400' : 'text-rose-400'
           }`}
         >
-          {priceChange >= 0 ? '+' : '-'}${Math.abs(priceChange)}
+          {priceChange >= 0 ? '+' : '-'}
+          {formatCurrency(Math.abs(priceChange), currency)}
         </p>
       </div>
 

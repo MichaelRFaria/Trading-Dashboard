@@ -1,5 +1,6 @@
 import { WatchlistDataItem, WatchlistPricesData } from '@/src/types/watchlist';
-import { parseNumberToDollars } from '@/src/helper/format';
+import { formatCurrency } from '@/src/helper/currency';
+import useDisplayCurrency from '@/src/hooks/useDisplayCurrency';
 
 export default function WatchlistList({
   watchlistData,
@@ -8,6 +9,8 @@ export default function WatchlistList({
   watchlistData: WatchlistDataItem[];
   priceData: WatchlistPricesData;
 }) {
+  const currency = useDisplayCurrency();
+
   if (watchlistData.length <= 0) {
     return (
       <section className="rounded-2xl border border-white/10 bg-slate-900/70 p-6 text-sm text-slate-400 shadow-xl shadow-black/20">
@@ -79,7 +82,7 @@ export default function WatchlistList({
                   </td>
                   <td className="px-5 py-3 text-right tabular-nums">
                     {currentPrice !== undefined
-                      ? parseNumberToDollars(currentPrice)
+                      ? formatCurrency(currentPrice, currency)
                       : '—'}
                   </td>
                   <td className="px-5 py-3">
@@ -96,13 +99,13 @@ export default function WatchlistList({
                       }
                     >
                       {targetPrice !== undefined && Number.isFinite(targetPrice)
-                        ? parseNumberToDollars(targetPrice)
+                        ? formatCurrency(targetPrice, currency)
                         : '—'}
                     </span>
                   </td>
                   <td className="px-5 py-3 text-right tabular-nums">
                     {distance !== undefined && Number.isFinite(distance)
-                      ? parseNumberToDollars(distance)
+                      ? formatCurrency(distance, currency)
                       : '—'}{' '}
                     (
                     {distancePercent !== undefined &&

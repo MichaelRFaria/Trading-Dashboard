@@ -1,6 +1,8 @@
 import { HistoryDataItem } from '@/src/types/history';
 import { useEffect, useState } from 'react';
 import { parseISOStringToDate } from '@/src/helper/format';
+import { formatCurrency } from '@/src/helper/currency';
+import useDisplayCurrency from '@/src/hooks/useDisplayCurrency';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -12,6 +14,7 @@ export default function HistoryList({
 }: {
   historyData: HistoryDataItem[];
 }) {
+  const currency = useDisplayCurrency();
   const [currentPage, setCurrentPage] = useState(1);
 
   const [sortBy, setSortBy] = useState<SortField>('created_at');
@@ -130,13 +133,13 @@ export default function HistoryList({
                   {item.stock_symbol}
                 </td>
                 <td className="px-5 py-3 text-right tabular-nums">
-                  ${item.price}
+                  {formatCurrency(item.price, currency)}
                 </td>
                 <td className="px-5 py-3 text-right tabular-nums">
                   {item.quantity}
                 </td>
                 <td className="px-5 py-3 text-right font-medium tabular-nums text-slate-100">
-                  ${item.total_value}
+                  {formatCurrency(item.total_value, currency)}
                 </td>
                 <td className="px-5 py-3">
                   <span
