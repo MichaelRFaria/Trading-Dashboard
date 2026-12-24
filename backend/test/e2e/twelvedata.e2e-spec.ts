@@ -5,11 +5,14 @@ import request from 'supertest';
 import cookieParser from 'cookie-parser';
 import { HttpService } from '@nestjs/axios';
 import { of } from 'rxjs';
+import { CacheService } from '../../src/services/cache.service';
 
 describe('Twelvedata', () => {
   let app: INestApplication;
   let agent: ReturnType<typeof request.agent>;
   let httpGet: jest.SpyInstance;
+  let cacheService: CacheService;
+
 
   beforeAll(async () => {
     const module = await Test.createTestingModule({
@@ -19,6 +22,7 @@ describe('Twelvedata', () => {
     app = module.createNestApplication();
 
     httpGet = jest.spyOn(app.get(HttpService), 'get');
+    cacheService = app.get(CacheService);
 
     app.use(cookieParser());
 
@@ -30,6 +34,7 @@ describe('Twelvedata', () => {
     );
 
     await app.init();
+    await cacheService.clearAll();
 
     // agent for cookie persistence (all watchlist endpoints are protected by AuthGuard)
     agent = request.agent(app.getHttpServer());
@@ -41,6 +46,11 @@ describe('Twelvedata', () => {
         password: 'testtest1!',
       })
       .expect(200);
+  });
+
+  beforeEach(async () => {
+    await cacheService.clearAll();
+    httpGet.mockReset();
   });
 
   it('returns normalized Twelve Data price data and requests the maximum output size', async () => {

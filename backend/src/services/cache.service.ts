@@ -33,4 +33,8 @@ export class CacheService {
   async set<T>(key: string, ttl: number, value: T): Promise<void> {
     await this.cacheManager.set(key, value, ttl);
   }
+
+  async clearAll(): Promise<void> {
+    await this.cacheManager.clear();
+  }
 }
