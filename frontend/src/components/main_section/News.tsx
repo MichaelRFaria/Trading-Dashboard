@@ -14,6 +14,7 @@ import type {
   StockMarketNewsItem,
   StockMarketStatusResponse,
 } from '@/src/types/finnhub';
+import { capitaliseWords } from '@/src/helper/format';
 
 const panel =
   'rounded-2xl border border-white/10 bg-slate-900/70 shadow-xl shadow-black/20';
@@ -187,8 +188,7 @@ export default function News() {
           </p>
         </div>
         <p className="text-xs text-slate-500">
-          {marketStatus?.exchange ?? 'US markets'}
-          {marketStatus?.timezone ? ` · ${marketStatus.timezone}` : ''}
+          US Markets · UTC+0
         </p>
       </header>
 
@@ -199,8 +199,8 @@ export default function News() {
             marketStatus ? (marketStatus.isOpen ? 'Open' : 'Closed') : 'Loading'
           }
           detail={
-            marketStatus?.holiday ||
-            marketStatus?.session ||
+            capitaliseWords(marketStatus?.holiday) ||
+            capitaliseWords(marketStatus?.session) ||
             'Live exchange status'
           }
           accent={marketStatus?.isOpen ? 'text-emerald-400' : 'text-amber-300'}
