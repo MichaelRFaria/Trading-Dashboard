@@ -91,7 +91,7 @@ export default function HistoryControls({
           name="quantity_from"
           type="number"
           min="0"
-          step="0.00000001"
+          step="1"
           value={quantityFrom}
           onChange={(event) => setQuantityFrom(event.target.value)}
           className={fieldClassName}
@@ -107,7 +107,7 @@ export default function HistoryControls({
           name="quantity_to"
           type="number"
           min="0"
-          step="0.00000001"
+          step="1"
           value={quantityTo}
           onChange={(event) => setQuantityTo(event.target.value)}
           className={fieldClassName}
@@ -122,7 +122,7 @@ export default function HistoryControls({
           id="price_from"
           name="price_from"
           type="number"
-          min="0"
+          min="0.01"
           step="0.01"
           value={priceFrom}
           onChange={(event) => setPriceFrom(event.target.value)}
@@ -138,7 +138,7 @@ export default function HistoryControls({
           id="price_to"
           name="price_to"
           type="number"
-          min="0"
+          min="0.01"
           step="0.01"
           value={priceTo}
           onChange={(event) => setPriceTo(event.target.value)}

@@ -200,8 +200,8 @@ export default function TradeForm({
             id="quantity"
             name="quantity"
             type="number"
-            min="0.00000001"
-            step="0.00000001"
+            min="0"
+            step="1"
           />
 
           <FormSelect
