@@ -2,7 +2,7 @@
 A full-stack trading dashboard for simulating stock trading, managing portfolios, and tracking investment performance.
 
 ### Features
-- Real-time market data integration via Finnhub
+- Real-time market data integration via Finnhub and Twelve Data
 - Account and balance management systems
 - Rich portfolio performance metrics and analytics including realised and unrealised profit/loss tracking utilising a weighted-average cost basis
 - Stock watchlist system with the ability to add tracked price targets and notes to stocks
@@ -105,6 +105,7 @@ A full-stack trading dashboard for simulating stock trading, managing portfolios
 
 ### External APIs
 - Finnhub API
+- Twelve Data API
 
 ## Project Structure
 The application is split into a Next.js frontend and a NestJS backend, with a PostgreSQL database containerised using Docker.
@@ -129,6 +130,7 @@ Make sure you have the following installed:
 
 Make sure you also have the following:
 - a Finnhub API key - [free here](https://finnhub.io/dashboard).
+- a Twelve Data API key - [free here](https://twelvedata.com/register).
 
 ### 1. Clone the Repository
 
